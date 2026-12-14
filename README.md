@@ -6,7 +6,7 @@
 
 这是一份 **64 页、约 2.6 万汉字的中文数学专题讲义**。
 
-讲义从矩阵的行列消元开始，一直讲到 Dedekind 黎曼假设、$abc$ 猜想与 Schanuel 猜想的证明机制。
+讲义从矩阵的行列消元开始，一直讲到 Dedekind 黎曼假设、abc 猜想与 Schanuel 猜想的证明机制。
 
 - **[阅读完整讲义 PDF（64 页）](./strassen.pdf)**
 - [查看可编辑 LaTeX 源码](./strassen.tex)
