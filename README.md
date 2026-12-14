@@ -283,13 +283,13 @@ $$
 在有理数域上，
 
 $$
-\operatorname{rank}(T_m) = 2.
+\mathrm{rank}(T_m) = 2.
 $$
 
 模 $p$ 后，
 
 $$
-\operatorname{rank}(T_m \bmod p) = 1.
+\mathrm{rank}(T_m \bmod p) = 1.
 $$
 
 无论 $m = 1$ 还是 $m = 10000$，普通矩阵秩都会给出相同答案。
@@ -403,13 +403,13 @@ $$
 张量几何经过全局与局部比较、Hodge 过滤和周期理论，最终给出多项式平均消失阶的上界
 
 $$
-\overline{\operatorname{ord}} \leq C d.
+\overline{\mathrm{ord}} \leq C d.
 $$
 
 假如预期的群结构不存在，局部代数几何中的维数计数却要求
 
 $$
-\overline{\operatorname{ord}} \geq L d - O_L(1).
+\overline{\mathrm{ord}} \geq L d - O_L(1).
 $$
 
 先取 $L > C$，再让 $d$ 足够大，就得到矛盾。([raw.githubusercontent.com](https://raw.githubusercontent.com/openai/math/main/preprints/Schanuels-conjecture-December-11-2026/build/main.tex))
