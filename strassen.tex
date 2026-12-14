@@ -1,0 +1,1369 @@
+% !TEX program = xelatex
+% Run XeLaTeX twice to resolve navigation and page numbers.
+\documentclass[UTF8,a4paper,12pt,fontset=fandol]{ctexart}
+\usepackage[left=24mm,right=24mm,top=23mm,bottom=24mm,headheight=26pt,headsep=6mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,tabularx,array,fancyhdr,xcolor,tikz,enumitem}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142F47}\definecolor{teal}{HTML}{006F70}\definecolor{rust}{HTML}{AE492F}\definecolor{grayblue}{HTML}{526879}\definecolor{mist}{HTML}{EFF7F6}\definecolor{paper}{HTML}{F3F5F8}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,bookmarksopen=false,pdftitle={共享一个指标要付出多少？从 Strassen 渐近谱到算术张量几何},pdfauthor={数学专题讲义}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{.44em plus .05em minus .05em}
+\renewcommand{\baselinestretch}{1.23}\renewcommand{\arraystretch}{1.30}
+\setlist{nosep,leftmargin=1.6em,itemsep=3pt}\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0.35pt}\renewcommand{\headrule}{\hbox to\headwidth{\color{teal!45}\leaders\hrule height \headrulewidth\hfill}}
+\newcommand{\partnamehere}{阅读指南}
+\fancyhead[L]{\sffamily\small\color{grayblue} STRASSEN \quad 渐近谱与算术张量几何}
+\fancyhead[R]{\sffamily\small\color{teal}\partnamehere}
+\fancyfoot[L]{\small\sffamily\hyperlink{guide}{返回导读}\hspace{1.1em}\textcolor{grayblue}{/}\hspace{1.1em}\hyperlink{refs}{文献索引}}
+\fancyfoot[R]{\sffamily\small\color{teal}\thepage\quad\color{grayblue}\rule[.28em]{12mm}{.5pt}}
+\newcommand{\unit}[1]{\clearpage\renewcommand{\partnamehere}{#1}}
+\newcommand{\pg}[3]{\clearpage\phantomsection\hypertarget{#1}{}\label{pg:#1}\pdfbookmark[1]{#2 · #3}{bm#1}{\color{rust}\sffamily\bfseries #2}\par\vspace{1mm}{\sffamily\bfseries\color{ink}\fontsize{20}{25}\selectfont #3\par}\vspace{2.4mm}}
+\newcommand{\head}[1]{\par\vspace{.36em}{\sffamily\bfseries\color{teal}\large #1}\par\nobreak\vspace{-.22em}}
+\newcommand{\key}[1]{{\bfseries\color{teal}#1}}
+\newcommand{\focus}[1]{{\bfseries\color{rust}#1}}
+\newcommand{\src}[1]{\par\vfill\vspace{2mm}{\footnotesize\color{grayblue}\sffamily \textcolor{teal}{\rule[.22em]{5mm}{1.1pt}}\enspace #1\par}}
+\newcommand{\refp}[2]{\hyperlink{#1}{#2}}
+\newcommand{\rs}[1]{\hyperlink{ref#1}{[#1]}}
+\newcommand{\block}[2]{\begin{tcolorbox}[colback=mist,colframe=teal,boxrule=0pt,leftrule=1mm,sharp corners,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=6pt,after skip=6pt] {\sffamily\bfseries\color{teal}#1}\quad #2\end{tcolorbox}}
+\newcommand{\look}[2]{\begin{tcolorbox}[colback=rust!5,colframe=rust,boxrule=0pt,leftrule=1mm,sharp corners,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=6pt,after skip=6pt]{\sffamily\bfseries\color{rust}#1}\quad #2\end{tcolorbox}}
+\newcommand{\K}{\mathbb K}\newcommand{\N}{\mathbb N}\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\F}{\mathbb F}\newcommand{\E}{\mathbb E}
+\newcommand{\rank}{\operatorname{rank}}\newcommand{\diag}{\operatorname{diag}}\newcommand{\tr}{\operatorname{tr}}\newcommand{\rad}{\operatorname{rad}}\newcommand{\td}{\operatorname{trdeg}}\newcommand{\supp}{\operatorname{supp}}\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\KR}{\boxtimes}\newcommand{\rest}{\preceq}\newcommand{\asr}{\lesssim}\newcommand{\RR}{\widetilde R}\newcommand{\QQ}{\widetilde Q}\newcommand{\vv}{\varphi}\newcommand{\eps}{\varepsilon}\newcommand{\Spec}{\mathcal X}\newcommand{\wt}{\mathcal W}\newcommand{\Pp}{\mathcal P}\newcommand{\one}{\mathbf 1}
+\newcommand{\inkrule}{\par\vspace{1mm}{\color{teal!35}\hrule height .45pt}\vspace{1mm}}
+\tikzset{wire/.style={draw=teal,line width=1.2pt},site/.style={circle,draw=ink,fill=white,line width=.85pt,inner sep=2.2pt,minimum size=6.5mm,font=\small},tip/.style={-{Stealth[length=2.5mm]},draw=teal,line width=.9pt},lab/.style={font=\small,align=center,text=grayblue}}
+\newcommand{\rowguide}[3]{\hyperlink{#1}{\textsf{#2}}& #3 &\hyperlink{#1}{\pageref*{pg:#1}}\\}
+\AtBeginDocument{\setlength{\abovedisplayskip}{6.5pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{6.5pt plus 1pt minus 1pt}\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{5pt}}
+\pdfstringdefDisableCommands{\def\quad{ }}
+\begin{document}\color{ink}\raggedbottom
+\thispagestyle{empty}\pdfbookmark[0]{扉页}{title}
+{\sffamily\color{teal}\large 数学专题讲义\hfill 2026 年 12 月 15 日版}\inkrule
+\vspace*{17mm}
+{\fontsize{30}{42}\selectfont\bfseries\sffamily 共享一个指标\\要付出多少？\par}
+\vspace{5mm}
+{\Large\sffamily\color{teal} 从 Strassen 渐近谱到算术张量几何\par}
+\vspace{14mm}
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \u in {0,5.35,10.7}{\begin{scope}[shift={(\u,0)}]
+\coordinate (A) at (-1.85,0);\coordinate (B) at (1.85,0);\coordinate (C) at (0,3.204);\coordinate (O) at (0,1.068);
+\ifdim\u pt=0pt
+\fill[teal!7] (A)--(B)--(C)--cycle;\draw[teal!60,dashed] (A)--(B)--(C)--cycle;
+\foreach \s in {A,B,C}\node[site] at (\s) {$i$};
+\node[lab] at (0,-1.24) {一个公共指标\\[4pt]$\Delta_{ABC}(n)$};
+\else\ifdim\u pt<10pt
+\draw[wire] (A)--node[below=2pt]{$j$}(B)--node[above right]{$k$}(C)--node[above left]{$i$}cycle;
+\node[site] at (A) {$ij$};\node[site] at (B) {$jk$};\node[site] at (C) {$ki$};
+\node[lab] at (0,-1.24) {三条独立的线\\[4pt]$\tr(XYZ)$};
+\else
+\foreach \s/\n in {A/p,B/q,C/\infty}{\draw[wire] (O)--(\s);\node[site] at (\s) {$\n$};}
+\node[site,fill=rust!10,draw=rust] at (O) {$T$};
+\node[lab] at (0,-1.24) {同一张量的各个赋值\\[4pt]$\sum_v n_v\,\mathbb E G_v\le\lambda h(T)$};
+\fi\fi\end{scope}}
+\end{tikzpicture}\end{center}
+\vspace{8mm}
+\begin{minipage}{.89\linewidth}\large
+把一个张量拆成许多小块，或者把一条信息复制给更多人，究竟要付怎样的代价？从矩阵的行列变换出发，我们将追踪同一个问题，直到它出现在素数计数与复指数的代数关系中。
+\end{minipage}
+\vfill\inkrule
+{\sffamily\color{grayblue} 线性代数\quad /\quad 信息论\quad /\quad 计算复杂性\quad /\quad 数论\hfill\hyperlink{guide}{开始阅读}}\par
+
+\pg{guide}{导读}{如何使用这份讲义}
+熟悉矩阵、基变换和对数即可开始。遇到超出这一范围的定理，先看它接受什么输入、保证什么输出，再看下一步如何用它。全书按六次课组织，页眉和下表可用于跳读。
+
+{\renewcommand{\arraystretch}{1.48}\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}Xr@{}}\toprule
+\textbf{课次与主题}&\textbf{要解决的问题}&\textbf{起页}\\\midrule
+\rowguide{semiring}{一\quad 渐近对偶}{为什么所有合格数值合在一起能判定转化？}
+\rowguide{entropy}{二\quad 熵与谱点}{哪些量算得出来？为什么它们仍然不够？}
+\rowguide{wire}{三\quad 欧氏几何}{局部线性映射怎样强迫距离、凸性和均宽？}
+\rowguide{mm}{四\quad 复杂性与组合}{怎样读出 $9/4$，又怎样处理每项都不同的切割？}
+\rowguide{modular}{五\quad 算术比较}{如何同时容许范数误差和整除误差？}
+\rowguide{abc}{六\quad 三条数论路线}{在 $abc$、ERH 和 Schanuel 中，真正被比较的量各是什么？}
+\midrule
+\rowguide{index}{工具索引}{用已知条件反查不等式与记号。}
+\rowguide{problems}{练习与解答}{从手算到设计证明，附逐题解答。}
+\rowguide{refs}{文献与验证}{原始论文、定理位置、Lean 覆盖范围与复核报告。}
+\bottomrule\end{tabularx}}
+\head{贯穿全书的三个动作}
+\textbf{先定义允许的变换。} 一次操作能否把 $B$ 变为 $A$？我们总写成 $A\rest B$，较易得到的对象在左侧。
+
+\textbf{再选择单调量。} 如果 $H(A)>H(B)$，转化便不可能。在复杂问题中，难点常是让同一个 $H$ 同时控制大量不同的分解。
+
+\textbf{最后计算差额。} 用独立重复把每份差额累加到线性量级，同时把选分支、搬运和近似的损失压到更小的量级。这一步会反复出现。
+\look{证据层次}{文中“推导”给出可逐行检查的论证。“引用定理”保留必要条件。“证明路线”解释长证明的机制，省略部分明确指出。2026 年的新结果按公开研究稿及其形式化范围陈述，文末列出核验边界。}
+\src{约定\quad 前四讲和双误差估计中 $\log=\log_2$。全局赋值比较开始改用 $\ln$。所有张量空间均有限维。}
+
+\unit{第一讲\quad 渐近对偶}
+\pg{semiring}{01.1\quad 从消元到张量}{把一份资源变成另一份}
+给定矩阵 $A,B$，何时存在矩阵 $L,R$ 使 $A=LBR^{\mathsf T}$？行列消元把两者分别化成单位块补零。于是充要条件恰为 $\rank A\le\rank B$。一个数就记住了所有可能的转化。
+\head{多加一个指标会发生什么}
+固定域 $\K$ 和 $k\ge2$。把 $T\in V_1\otimes\cdots\otimes V_k$ 看成有 $k$ 个下标的系数表，每个下标交给一方。一个下标及其所属的向量空间常称为一条“腿”。取局部线性映射 $L_i$，定义
+\[
+ A\rest B\quad\Longleftrightarrow\quad A=(L_1\otimes\cdots\otimes L_k)B.
+\]
+例如三阶情形，$a_{ijk}=\sum_{u,v,w}L_{iu}M_{jv}N_{kw}b_{uvw}$。各方可以任意重组自己的坐标，却不能按另一个人的下标临时换矩阵。这一限制使问题有内容。互相可转化的对象在下文视为等价。
+\head{三种容易混淆的加法或乘法}
+\begin{tabularx}{\linewidth}{@{}p{.22\linewidth}X@{}}\toprule
+\textbf{操作}&\textbf{局部空间发生什么变化}\\\midrule
+普通和 $A+B$&各方在同一空间叠加，系数可能抵消。\\
+直和 $A\oplus B$&各方有两个分开的块 $V_i\oplus W_i$，只有全选第一块或全选第二块的系数非零。\\
+分组积 $A\KR B$&各方持有一对指标，局部空间为 $V_i\otimes W_i$，系数为 $a_{i_1\cdots i_k} b_{j_1\cdots j_k}$。\\\bottomrule\end{tabularx}
+
+对同形张量，把每处的两个块相加即可得 $A+B\rest A\oplus B$。反向一般失败，例如 $A+(-A)=0$。分组积也称 Kronecker 积，后文写 $T^n=T^{\KR n}$。
+\block{为何出现半环}{直和与分组积可交换、可结合，积对和分配，零张量和一维的 $1$ 分别是零元和单位元。把一个局部变换和别的变换并排或独立执行，仍是局部变换。因此两种运算都保持预序。无需给直和定义减法。}
+\src{定位\quad \rs{1} 的基本构造，\rs{2} 第 2 节。术语 asymptotic spectrum 通常译作“渐近谱”。}
+
+\pg{money}{01.2\quad 选定计量单位}{为什么要同时定义秩和次秩}
+令 $\Delta(r)=\sum_{j=1}^r e_j^{\otimes k}$。它让 $k$ 方看到同一个取 $r$ 种值的指标。将一对值重新编号就能验证
+\[
+ \Delta(r)\oplus\Delta(s)\simeq\Delta(r+s),\qquad
+ \Delta(r)\KR\Delta(s)\simeq\Delta(rs).
+\]
+从任一方对其余各方展平成矩阵，秩恰为 $r$，所以 $\Delta(r)\rest\Delta(s)$ 当且仅当 $r\le s$。这说明自然数原封不动地嵌进了半环。以下简写 $r=\Delta(r)$，$rT$ 表示 $r$ 个直和块。
+\head{合成与提取}
+\[
+ R(T)=\min\{r:T\rest \Delta(r)\},\qquad
+ Q(T)=\max\{q:\Delta(q)\rest T\}.
+\]
+第一式就是通常的张量秩。每一方把 $e_j$ 映到向量 $u_{ij}$，便得到 $T=\sum_{j=1}^r u_{1j}\otimes\cdots\otimes u_{kj}$。反过来，每个这样的表达式都指定了所需的局部映射。第二式称次秩，要求从 $T$ 恢复一个完整的公共指标。
+\head{一条线已经能把两个概念分开}
+三方 $A,B,C$ 持有 $L=\sum_{j=1}^d e_j\otimes e_j\otimes 1$。按三种方式展平的矩阵秩分别为 $d,d,1$。前者给 $R(L)\ge d$，显示的和给反向界。最后一个秩说明 $Q(L)\le1$。任一非零系数都能提取 $1$，所以
+\[
+ R(L)=d,\quad Q(L)=1,\qquad R(L^n)=d^n,\quad Q(L^n)=1.
+\]
+\block{问题变了}{每一份 $L$ 里，$A,B$ 都能共享 $\log d$ 位，$C$ 却只见到常数。即便联合处理无穷多份，这点也不会改变。相反，在两方情形，消元保证 $Q=R=\rank$。}
+\head{一个有用的有界性条件}
+每个非零张量满足 $1\rest T\rest r$，其中 $r$ 可取任意一个纯张量分解的项数。这条性质将保证取值不会发散，也允许我们在渐近比较中借用一个固定的辅助张量。
+\src{定位\quad \rs{2} 第 2.2 节。此例还说明某些非零源无法提取哪怕两值的三方公共标签。}
+
+\pg{limit}{01.3\quad 让误差有尺度}{为什么重复许多份后问题更规整}
+分别合成 $T^m$ 与 $T^n$，再取分组积，给出 $R(T^{m+n})\le R(T^m)R(T^n)$。提取的方向相反，$Q(T^{m+n})\ge Q(T^m)Q(T^n)$。于是非零张量的两个极限存在，且
+\[
+ \RR(T)=\lim_n R(T^n)^{1/n}=\inf_n R(T^n)^{1/n},\quad
+ \QQ(T)=\lim_n Q(T^n)^{1/n}=\sup_n Q(T^n)^{1/n}.
+\]
+\textbf{推导。} 令 $a_n=\log R(T^n)$。固定块长 $m$，写 $n=jm+r$，$0\le r<m$。由 $a_n\le ja_m+a_r$，可知 $\limsup a_n/n\le a_m/m$。对 $m$ 取下确界，反向由下确界的定义得到。这是 Fekete 引理。对 $-\log Q$ 同样做即可。
+\head{渐近限制}
+\block{定义}{写 $A\asr B$，意为存在正整数 $s_n$ 满足 $\log s_n=o(n)$ 且 $A^n\rest s_n B^n$。每次仍要求精确局部变换。所允许的额外资源是一个在各方共享、长度为 $o(n)$ 位的分支编号。}
+例如 $s_n=n^8$ 或 $2^{\lceil\sqrt n\rceil}$ 都可接受，$1.001^n$ 就不行。这里 $s_n B^n$ 是直和。若 $B$ 的某个幂可提供 $\Delta(2)$，才可以直接把编号改由额外 $o(n)$ 份 $B$ 提供。
+\head{一次固定的辅助资源可以反复使用}
+若 $AC\rest BC$ 且 $C\ne0$，借用同一份 $C$，每次把一个 $B$ 转成 $A$，就有
+\[
+ A^n\rest A^n C\rest A^{n-1}BC\rest\cdots\rest B^n C\rest R(C)B^n.
+\]
+因此 $A\asr B$。这叫催化消去。$C$ 要在每一步完整归还。若每次消耗一份，损失将变成 $R(C)^n$。
+\look{量纲检查}{我们允许的是“指数中的小量”。它与系数的微小扰动是两个问题。第五讲会讨论为什么后者需要新的定理。}
+\src{定位\quad \rs{2} 引理 2.10 及第 3.1 节。$o(n)$ 的含义是与 $n$ 之比趋于零。}
+
+\pg{duality}{01.4\quad 谱定理}{用一族实数测量取代存在性问题}
+把张量变成数，同时保留两种组合规则和转化方向。满足下列规则的函数 $\vv$ 叫作\key{谱点}，所有谱点组成渐近谱 $\Spec$。
+\[
+\begin{gathered}
+ \vv(0)=0,\qquad \vv(1)=1,\qquad A\rest B\Longrightarrow\vv(A)\le\vv(B),\\
+ \vv(A\oplus B)=\vv(A)+\vv(B),\qquad \vv(A\KR B)=\vv(A)\vv(B).
+\end{gathered}
+\]
+它自动满足 $\vv(\Delta(r))=r$。把任意非空真子集的腿作为行、其余腿作为列，所得矩阵秩就是一个谱点。局部映射作用为左右乘矩阵，直和成为块对角，分组积成为矩阵 Kronecker 积。这逐条验证了定义。
+\block{Strassen 对偶定理}{对固定域、固定方数的张量半环，或更一般地满足第 \pageref{pg:money} 页的有界性及自然数序条件的交换预序半环，且零为最小元，有
+\[ A\asr B\quad\Longleftrightarrow\quad \forall\vv\in\Spec,\quad\vv(A)\le\vv(B).\]
+从左到右立即成立。逆向解释了这套测量为何完备。}
+\textbf{必要性。} 对 $A^n\rest s_nB^n$ 应用 $\vv$，然后开 $n$ 次方。因 $s_n^{1/n}\to1$，结论成立。
+\head{为什么用“谱”这个词}
+每个 $T$ 定义了谱上的函数 $\widehat T(\vv)=\vv(T)$。直和与分组积化为逐点加乘，渐近限制化为逐点比较。不同的张量也可能给出同一函数，此时它们渐近等价。这里不需要张量有特征值分解。
+
+给每个 $T$ 的坐标范围取 $[0,R(T)]$。定义谱点的等式和弱不等式都是闭条件，故谱是紧乘积的闭子集。于是每个连续评价函数都取到极值。对于固定 $A,B$，严格不等式在所有谱点成立时，还能取到统一的正差额。
+\look{量词决定方向}{一个谱点即可阻止转化。要单凭对偶保证转化，必须控制所有谱点。列出许多好用的谱点，并不自动穷尽整个谱。}
+\src{定位\quad \rs{1}，\rs{2} 第 3.4 至 3.6 节。接下来的两页给出充分性的证明，初读可跳到第 \pageref{pg:extrema} 页。}
+
+\pg{proof1}{01.5\quad 证明研读 I}{先把无法比较的两件事分开}
+以下只看非零对象，省略乘号。半环的预序 $P$ 允许相加和相乘，满足 $1\le_P a\le_P r$，并忠实保留正整数的序。用第 \pageref{pg:limit} 页定义得到它的渐近闭包 $\bar P$。先验证两个事实。
+\head{一、闭包仍是这种序，且再取一次没有变化}
+乘法、传递性和整数序直接验证。加法要展开 $(a+c)^n$，将每个 $a^i$ 换为 $s_i b^i$。统一代价 $\max_{0\le i\le n}s_i$ 仍是次指数。若先有 $a^n\le_{\bar P}s_n b^n$，则对每个固定的 $n$ 都有
+\[
+ a^{nm}\le_P s_n^m t_{n,m} b^{nm},\qquad \lim_{m\to\infty}\frac{\log t_{n,m}}m=0.
+\]
+先选大 $n$，再选大 $m$，单位代价任意小。最小可行直和倍数的对数满足次可加性，故由 Fekete 引理即可推回所有长度。这证明 $\bar{\bar P}=\bar P$。称这样的序为闭序。
+\head{二、闭序可以消去，也可以保留严格差距}
+以下 $\le$ 代表任一闭序。乘法消去 $ac\le bc\Rightarrow a\le b$ 已由反复借用 $c$ 证明。若所有 $m\ge1$ 都有 $ma\le mb+1$，则因 $1\le b$，有 $ma\le(m+1)b$。连续使用 $m=1,2,\ldots,n$，
+\[
+ a^n\le 2a^{n-1}b\le 3a^{n-2}b^2\le\cdots\le(n+1)b^n.
+\]
+闭性给 $a\le b$。同理可将 $1$ 换成固定 $c$，因为可选 $k$ 使 $c\le kb$，再令倍数为 $km$ 并消去 $k$。若 $a+c\le b+c$，反复使用 $c$ 得 $ma\le ma+c\le mb+c$，故 $a\le b$，这就是加法消去。
+\block{把否定量化}{反过来，若 $a\not\le b$，则某个 $m$ 满足 $ma\not\le mb+1$。我们的目标是扩充这个序，让 $mb+1\le ma$ 成立。将来除以 $m$，至少保住了 $1/m$ 的严格差额。}
+\src{证明依据\quad \rs{2} 引理 3.3 至 3.7。闭性在这里指对渐近化封闭，与拓扑紧性是两回事。}
+
+\pg{proof2}{01.6\quad 证明研读 II}{一个足够大的序怎样变成实数}
+\head{安全地加入一个比较}
+在闭序中若 $u\not\le v$，定义新序 $x\le' y$，当且仅当存在 $z$ 使
+\[
+ x+uz\le y+vz .
+\]
+允许 $z=0$。这样 $v\le' u$，取 $z=1$ 即可。相加和相乘保持新序。若 $x\le' y\le' w$，把两条见证式相加，消去 $y$，见证便是两份 $z$ 之和。若新序把某个较大整数排到较小整数之前，消去共同部分可得 $1+uz\le vz$。这迫使 $z\ne0$，再由乘法消去得 $u\le v$，矛盾。因而整数序仍正确。
+
+代入 $u=ma,v=mb+1$。在所有包含新序的合格预序中取一个极大的 $P_*$。这里使用 Zorn 引理，理由是每条包含链的并仍满足这些有限条运算规则。极大性使 $P_*$ 已经闭合。它也必为全预序，否则对不可比的一对再做一次上面的扩充即可。
+\head{把每个对象夹在有理数之间}
+仍写 $\le$ 表示 $P_*$。定义
+\[
+ \vv(x)=\sup\{p/q:p\le qx\}=\inf\{p/q:qx\le p\},\qquad p,q\in\N_{>0}.
+\]
+左边每个数不超过右边每个数，可由通分和整数序得到。全序性把每个正有理数分到至少一侧，两边因稠密性相等。对 $x,y$ 各取任意精细的有理上下界，通分相加或相乘，再令宽度趋零，便得 $\vv(x+y)=\vv(x)+\vv(y)$ 和 $\vv(xy)=\vv(x)\vv(y)$。单调性和归一化直接成立，补上 $\vv(0)=0$。
+\block{证毕}{我们保留了 $mb+1\le ma$，因此 $\vv(a)\ge\vv(b)+1/m$。每一条失败的渐近比较都有实数谱点作证。这就是充分性的逆否命题。}
+这一步也解释了一个现实限制。借助极大性得到的谱点未必有可计算公式。接下来几讲的工作，就是把其中一部分变成可以手算的量。
+\src{证明依据\quad \rs{2} 第 3.2 至 3.4 节。零的特例由 $0\rest x$ 和非零对象 $\vv(x)\ge1$ 直接处理。}
+
+\pg{extrema}{01.7\quad 从对偶取出答案}{合成取最大，提取取最小}
+由于 $Q(T)\le\vv(T)\le R(T)$，取幂开方得到 $\QQ(T)\le\vv(T)\le\RR(T)$。两端都能达到。
+\[
+ \boxed{\ \RR(T)=\max_{\vv\in\Spec}\vv(T),\qquad
+ \QQ(T)=\min_{\vv\in\Spec}\vv(T)\ }.
+\]
+\head{最大值的证明}
+令 $M=\max\vv(T)$，取 $r=\lceil M^k\rceil$。所有谱点都给 $\vv(T^k)\le r$，对偶给出 $T^k\asr r$，所以 $R(T^{kn})\le s_n r^n$。开 $kn$ 次方，先令 $n\to\infty$，再令 $k\to\infty$，得 $\RR(T)\le M$。
+\head{最小值多了一处陷阱}
+若 $m=\min\vv(T)>1$，取 $r=\lfloor m^k\rfloor$，对偶只直接给 $r^n\rest s_n T^{kn}$。不能把右侧直和倍数从次秩中随意除去。一个充分条件是某个 $T^h$ 能提取 $2$。此时用额外 $h\lceil\log s_n\rceil=o(n)$ 份 $T$ 供给编号，即得 $\QQ(T)\ge r^{1/k}$。令 $k\to\infty$ 即可。
+
+若 $m=1$，由 $1\le\QQ(T)\le m$ 已经完成。在张量半环中，若某个非平凡切割秩为 $1$，就落在这一情形。其余情形可用张量的次秩间隙定理保证某幂可提取 $2$。这里引用这一结论。一般半环讨论次秩时也要留意非退化条件。
+\head{更一般的问题是速率}
+若 $\min\vv(B)>1$，每合成一份 $A$ 渐近要用多少份 $B$？用 $A^q\asr B^p$ 测试有理数 $p/q$，得到最小渐近费率
+\[
+ \inf_{p,q\ge1}\{p/q:A^q\asr B^p\}
+ =\max_{\vv\in\Spec}\frac{\log\vv(A)}{\log\vv(B)}.
+\]
+\look{必须用同一个谱点}{通常不能把右边换成两个各自取最大值后的对数之比。两个最大值可能由不同测量取得。}
+\src{定位\quad \rs{2} 第 3.5 节，\rs{3} 命题 1.6，\rs{4} 次秩间隙。}
+
+
+\unit{第二讲\quad 熵与谱点}
+\pg{entropy}{02.1\quad 从计数开始}{为什么张量理论里会出现熵}
+一个二元串有 $n$ 个位置，若 $pn$ 个位置取 $1$，可选的串有 $\binom n{pn}$ 个。对阶乘使用 Stirling 公式，得到
+\[
+ \log\binom n{pn}=n h_2(p)+O(\log n),\qquad h_2(p)=-p\log p-(1-p)\log(1-p).
+\]
+一般地，固定有限字母表，频率为 $P$（各频数为整数）的序列有 $2^{n\mathsf H(P)+O(\log n)}$ 个，其中 $\mathsf H(P)=-\sum_j p_j\log p_j$，约定 $0\log0=0$。频率表本身至多有 $(n+1)^{|\mathrm{alphabet}|}$ 种。于是我们可逐表讨论，最终合并的代价只有 $O(\log n)$ 位。
+\head{把计数变成谱点候选}
+在每一方选基，记所有非零系数的位置为 $\supp_B T$。张量幂里的非零位置是一串来自这份支撑的字母。对支撑上的联合分布 $P$，第 $i$ 方看到边缘 $P_i$。在这个频率类中，他至多区分约 $2^{n\mathsf H(P_i)}$ 个串。给各方非负权重 $\theta_i$，满足 $\sum_i\theta_i=1$，定义 Strassen 上支撑泛函
+\[
+ \log\zeta^{\theta}(T)=\min_{B}\;\max_{P\ \text{在 }\supp_B T\text{ 上}}\;\sum_i\theta_i\mathsf H(P_i).
+\]
+\textbf{三层顺序。} 同一个联合分布必须同时供给各方。先加权衡量各方可区分的字母数，再让支撑选择最有利的频率，最后挑能排除人为冗余的基。把 $\max$ 移到求和里面，就会允许各方使用互相矛盾的频率。
+\block{小算例}{固定支撑 $\{100,010,001\}$，三项概率为 $p_1,p_2,p_3$。单腿的熵分别为 $h_2(p_i)$。若要求三条腿同时均匀，则 $p_i=1/2$ 导致和为 $3/2$。由凹性，等权平均最多为 $h_2(1/3)$。}
+还差两个问题。换基是否能让这个上界更小？独立重复时，联合换基是否能带来额外收益？下一页将用另一个方向的估计回答。
+\src{定位\quad \rs{3} 支撑泛函与紧张量部分，\rs{5} 式 (I.3) 至 (I.5)。所有熵用比特计。}
+
+\pg{quant}{02.2\quad 量子泛函}{同一个数的两种优化公式}
+本页固定 $\K=\C$。将非零张量 $u$ 归一为欧氏范数 $1$，把第 $i$ 条腿展平为行，得到矩阵 $U_i$。令 $\rho_i=U_iU_i^*$，它半正定且迹为 $1$。它的特征值是该展平的奇异值平方，恰好是一组概率。定义 $S(\rho_i)$ 为这组概率的 Shannon 熵。
+
+让 $u$ 在 $T$ 经可逆局部变换后归一化所成集合的闭包中变化。Christandl、Vrana 与 Zuiddam 的单腿量子泛函写作
+\[
+ \log F_{\theta}(T)=\max_u\sum_i\theta_i S(\rho_i(u)).
+\]
+\block{引用定理}{在复数域上，单腿权重给出的 $F_\theta=\zeta^\theta$。这一经典与量子优化的等价由 Sakabe、Doğan、Walter 的工作给出。它不要求 $T$ 的支撑特别稀疏。}
+\head{用等式两面推出谱点性}
+\textbf{分组积。} 在两份最优基的积基下，用 $\mathsf H(X_i,Y_i)\le\mathsf H(X_i)+\mathsf H(Y_i)$，得到 $\zeta^\theta(T\KR U)\le\zeta^\theta(T)\zeta^\theta(U)$。量子侧取两个最优态的积，边缘特征值成对相乘，熵恰相加，给相反不等式。
+
+\textbf{直和。} 在分块基下，设第一块质量为 $p$。每方边缘熵都分成块编号熵和两块的条件熵。置 $a=F_\theta(T),b=F_\theta(U)$，上界为
+\[
+ \max_p\big[h_2(p)+p\log a+(1-p)\log b\big]=\log(a+b).
+\]
+最优 $p=a/(a+b)$。量子侧取 $\sqrt p\,u\oplus\sqrt{1-p}\,v$，每个边缘恰有两个正交块，故可达此值。
+
+\textbf{单调性。} 补零到相同局部维数，任意方阵都是可逆矩阵的极限。局部像的轨道闭包因此包含于原闭包，最大值不增。最后，$\Delta(r)$ 的均匀态每个边缘熵都达到 $\log r$。这就逐项验证了谱点公理。
+\src{定位\quad \rs{3} 定理 3.30、推论 3.31，\rs{5} 定理 I.1。这里未把任意多腿切割的熵加入权重。}
+
+\pg{W}{02.3\quad 贯穿例题}{三项张量的五个不同问题}
+在复数域上记 $|ijk\rangle=e_i\otimes e_j\otimes e_k$，令 $W=|100\rangle+|010\rangle+|001\rangle$。它与 $\Delta(2)$ 的三种展平秩都等于 $2$。问题是两者能否互相转化。
+\head{单份的秩与次秩}
+沿第一维切出的矩阵张成 $\left\{\left(\begin{smallmatrix}b&a\\a&0\end{smallmatrix}\right)\right\}$。行列式为 $-a^2$，所以这个二维空间只有一条秩一方向。若 $R(W)=2$，这个空间应由两个秩一矩阵张成，矛盾。故 $R(W)=3$。若能提取 $\Delta(2)$，三条腿的映射都须满秩，因而可逆，这又与秩为 $3$ 矛盾。故 $Q(W)=1$。
+\head{边界秩与渐近秩}
+令 $B(t)=((e_0+te_1)^{\otimes3}-e_0^{\otimes3})/t$。当 $t\ne0$ 时，秩至多为 $2$。展开可见它是常数项为 $W$ 的二次多项式。因矩阵秩至多 $1$ 的条件是闭的，展平又给下界 $2$，故边界秩 $\underline R(W)=2$。
+
+$B(t)^n$ 的次数至多 $2n$，在 $2n+1$ 个不同非零点插值可精确取回常数项 $W^n$。每个取值秩至多 $2^n$，所以 $2^n\le R(W^n)\le(2n+1)2^n$，即 $\RR(W)=2$。这解释了退化为何能给出精确的渐近上界。
+\head{渐近次秩}
+$W$ 的支撑满足 $i+j+k=1$，是三阶紧支撑的例子，意即每腿有单射整数权且支撑上权之和恒定。引用 Strassen 的三阶紧支撑定理，
+\[
+ \QQ(W)=\max_{p_1+p_2+p_3=1}\min_i 2^{h_2(p_i)}=2^{h_2(1/3)}=\frac3{2^{2/3}}\simeq1.88988.
+\]
+至少一个 $p_i\le1/3$，均匀分布取等。上界也可由前两页等权谱点得到。下界依靠在大幂中同时筛选三组坐标，使保留项只在配对位置非零，单凭边缘计数做不到。
+\block{结论}{每份合成需 $1$ 个公共比特，反向只提取约 $0.9183$ 比特。三种展平测量都漏掉了这点不可逆性。}
+\src{定位\quad \rs{3} 第 4 节，\rs{4}。字母 $W$ 在本页代表具体张量，下文用 $\wt$ 表示几何均宽。}
+
+\pg{graphs}{02.4\quad 旁证}{同一对偶为何也能算信道容量}
+这页可选读。把一次使用信道时可能混淆的输入连边，得到图 $G$。能无误区分的码字组成独立集。两次独立使用时，两个码字可能混淆，当且仅当每个坐标都相同或相邻。于是重复对应图的强积 $G\boxtimes H$，而额外给一个无误的分支标记对应不交并。
+\head{把前一讲的词典搬过来}
+定义 $G\rest H$ 当 $\overline G\to\overline H$ 有图同态，亦即不同且不相邻的顶点必须映到不同且不相邻的顶点。数 $n$ 变成 $n$ 个孤立点，故 $Q(G)=\alpha(G)$。于是 Shannon 容量满足
+\[
+ \Theta(G)=\lim_n\alpha(G^{\boxtimes n})^{1/n}
+ =\min_{f\in\Spec_{\mathrm{graph}}}f(G).
+\]
+这里是另一个半环。Lovász 数 $\vartheta$ 是其中一个谱点。
+\begin{center}\begin{tikzpicture}[scale=.93]
+\foreach \i in {0,...,4}{\coordinate(p\i) at ({90-72*\i}:1.38);}
+\draw[wire](p0)--(p1)--(p2)--(p3)--(p4)--cycle;
+\foreach \i in {0,...,4}{\node[site,minimum size=5.5mm] at (p\i){$\i$};}
+\node[lab] at (0,-1.95){一次选两个顶点};
+\draw[tip] (2.15,0)--node[above,lab]{$\boxtimes$}(3.7,0);
+\begin{scope}[shift={(5,-1.2)},scale=.59]
+\draw[step=1,teal!25](-.5,-.5) grid (4.5,4.5);
+\foreach \i in {0,...,4}{\node[lab] at (\i,-.88){$\i$};\node[lab] at (-.93,\i){$\i$};\fill[rust](\i,{mod(2*\i,5)}) circle(.16);}
+\end{scope}
+\node[lab] at (9.55,0){两次联合编码\\[4pt]$(i,2i\bmod5)$\\[3pt]恰有五个};
+\end{tikzpicture}\end{center}
+对五边形 $C_5$，两码的首坐标若相差 $\pm1$，次坐标就相差 $\pm2$。若首坐标差为 $\pm2$，它自己已经能区分。故这五个码字无误，$\Theta(C_5)\ge\sqrt5$。引用 Lovász 的计算 $\vartheta(C_5)=\sqrt5$ 得等号。
+\look{方法的边界}{最优构造和单个谱点一旦相遇，就不必分类全部谱点。反过来，谱定理没有承诺怎样找到相遇的那一点。这正是下一讲的主题。}
+\src{定位\quad \rs{6}，\rs{2} 的图谱部分。图的顶点在此是输入码字，下一讲的图顶点将表示张量的局部空间。}
+
+
+\unit{第三讲\quad 从谱点到几何}
+\pg{wire}{03.1\quad 把指标放在点上}{一个共享指标怎样产生距离}
+设每个局部空间位于一个站点。同一站点的多个指标合并为一条腿，局部映射可以联合处理它们。下文说的收缩，是把两个等维指标设为同一个值再对它求和，正如矩阵相乘。固定一组站点 $S$ 和一个谱点，取尺度 $c>0$。定义对数值
+\[
+ H(T)=c\log\vv(T),\quad H(0)=-\infty,\qquad
+ \delta(I)=H(\Delta_I(2)),\quad d(x,y)=\delta(\{x,y\}).
+\]
+这里 $\Delta_I(q)$ 只让 $I\subseteq S$ 共享一个 $q$ 值指标，其余点补一维因子。全体共享时 $\delta(S)=c$。比较 $q^m$ 与相邻两个二的幂，取对数后除以 $m$，立得 $H(\Delta_I(q))=\delta(I)\log q$。
+\head{收缩两条线}
+\begin{center}\begin{tikzpicture}[scale=.95]
+\node[site](x) at (0,0){$x$};\node[site](y) at (2.25,0){$y$};\node[site](z) at (4.5,0){$z$};
+\draw[wire](x)--node[above]{$i$}(y)--node[above]{$j$}(z);
+\draw[tip](5.2,0)--node[above]{$\delta_{ij}$}(7,0);
+\node[site](a) at (7.7,0){$x$};\node[site](b) at (11.6,0){$z$};\draw[wire](a)--node[above]{$i$}(b);
+\end{tikzpicture}\end{center}
+在 $y$ 处用 $e_i\otimes e_j\mapsto\delta_{ij}$，即得到 $x,z$ 间一条线。单调性和乘法性立即给 $d(x,z)\le d(x,y)+d(y,z)$。同点复制是局部操作，故 $d(x,x)=0$。不同点可能距离为零，识别它们后就有了真正的度量。
+\head{搬运引理}
+若把 $T$ 的一个 $q$ 维指标从 $x$ 移到 $y$，取一条额外的 $q$ 维线与原指标在 $x$ 处收缩，指标就在 $y$ 处重新出现。反向也能做。于是
+\[
+ |H(T;\ldots,x,\ldots)-H(T;\ldots,y,\ldots)|\le d(x,y)\log q.
+\]
+\block{从离散到连续}{对非零 $T$，各腿的移动成本可逐个相加。这给出连续性。让所有腿从同一点 $o$ 出发，还得到 $H(T;x)\le\sum_i d(o,x_i)\log\dim V_i$。张量的系数有多大完全没有出现在式中。}
+\src{定位\quad \rs{7} 中的 prices 部分。这里的“代价”是一个单调量，只有在相应对偶极值成立时才能读成最优资源用量。}
+
+\pg{sum}{03.2\quad 最常用的估计}{把许多不同的分解放在一把尺上}
+固定 $S$，尺度为 $c=\delta(S)>0$。对同形状张量 $T_j$，由直和映到普通和，得到
+\[
+ H\Big(\sum_{j=1}^m T_j\Big)\le c\log\Big(\sum_{j=1}^m 2^{H(T_j)/c}\Big)
+ \le\max_j H(T_j)+c\log m.\tag{1}
+\]
+这个估计在各个 $T_j$ 由不同的网络生成时仍然成立。若 $T_j$ 是若干条线经局部映射的像，第 $e$ 条线的维数为 $q_{je}$，则
+\[
+ H\Big(\sum_j T_j\Big)\le\max_j\sum_e d(x_{je},y_{je})\log q_{je}+c\log m .
+\]
+把同一指标连起来并求和，就构成张量网络。上式适用的网络可由若干独立线出发，在各站点施加局部映射而得。在 $n$ 份目标上，$m=2^{o(n)}$ 的代价可以忽略，前提是尺度固定。若放置点随问题增多，就须重新估计 $c$。
+\head{把切割秩平均，为什么不够}
+将站点放在实线的 $0,1,2$。记分别穿过两个开区间的切割秩为 $r_1,r_2$，试用 $J(T)=\log r_1(T)+\log r_2(T)$。它确实把每条线算成长度乘以比特数。令 $A,B$ 分别为左段、右段的一条 $d$ 维线。
+\begin{center}\begin{tabular}{@{}cccc@{}}\toprule
+张量&$r_1$&$r_2$&$J$\\\midrule
+$A$&$d$&$1$&$\log d$\\
+$B$&$1$&$d$&$\log d$\\
+$A\oplus B$&$d+1$&$d+1$&$2\log(d+1)$\\\bottomrule\end{tabular}\end{center}
+若 $J$ 来自谱点，尺度应为全体共享一位的代价 $2$，故直和必须等于 $2\log(2\sqrt d)=2+\log d$。而 $d+1>2\sqrt d$ 对一切 $d>1$ 成立。甚至把两个块补零后作普通和，也会违背式 (1)。
+\look{障碍所在}{不同切割分别选择最贵的那一项。将各自最坏的结果相加，未必有任何一个真实项承担了这些代价。应用需要一个对所有项都遵守直和律的测量。}
+\src{定位\quad \rs{7} 的普通和界，\rs{12} 关于积分切割秩的反例。}
+
+\pg{euclidean}{03.3\quad OpenAI 的欧氏谱定理}{可以先指定线的长度，再找谱点吗}
+设 $S$ 是实 Hilbert 空间中的有限点集。为免无限维高斯的歧义，固定 $o\in S$，仅在 $S-o$ 张成的有限维空间中取标准高斯向量 $g$。定义归一化均宽
+\[
+ \wt(S)=\sqrt{2\pi}\,\E\max_{x\in S}\langle g,x-o\rangle.
+\]
+换原点只会减去一个均值为零的线性函数。取凸包也不会改变最大值。对线段 $[0,v]$，由 $\E\max(0,g_1)=1/\sqrt{2\pi}$ 可得 $\wt=\|v\|$。
+\block{引用定理\quad 欧氏谱}{对任意底域和任意实 Hilbert 空间，可以同时为所有有限放置选取相容的对数谱值 $H$。若 $\diam S>0$，有 $H(T;x)=\wt(S)\log\vv_S(T)$，其中 $\vv_S$ 是谱点。对任意非空 $I\subseteq S$，
+\[
+ H(\Delta_I(q))=\wt(I)\log q.
+\]
+可选择一族使非零张量的值只依赖于带标号的距离，且放置放大 $t\ge0$ 倍，值亦放大 $t$ 倍。单点处非零张量的代价为零。}
+\head{三个需要慢读的量词}
+\textbf{同时。} 一次选择就能处理任意条线、任意子集的共享指标和其余任何张量。比如正方形上两条独立的对角线，每条携带一位，总代价为 $2\sqrt2$。四个顶点共用一位，代价却是 $2$。
+
+\textbf{相容。} 若新增空站点，旧张量的 $H$ 保持不变。变化的是归一化谱点。若 $I\subseteq S$ 且二者直径为正，旧张量延拓后的 $\vv_S(T)=\vv_I(T)^{\wt(I)/\wt(S)}$。忽略这个幂次会在直和公式里产生错误系数。
+
+\textbf{刚性。} 若完整欧氏空间已实现为等距的谱空间，则所有公共指标的代价被迫满足均宽律。一般张量没有由此得到唯一公式。只给孤立三个点的距离，也不足以确定三方共享值。
+\src{定位\quad \rs{7} 定理 1.1、定理 5.3 与 Hilbert 空间部分。实空间描述放置几何，张量底域可以是有限域。}
+
+\pg{width}{03.4\quad 可以手算的几何}{一条线复制到第三个点时多付多少}
+设凸多边形的有向边向量为 $v_1,\ldots,v_m$。沿任一方向投影，边界从最小值走到最大值，再回到最小值。故投影长度等于 $\tfrac12\sum_i|\langle g,v_i\rangle|$。高斯分布关于原点对称，期望最大值恰为期望投影长度的一半，所以
+\[
+ \wt(S)=\frac{\sqrt{2\pi}}4\sum_i\E|\langle g,v_i\rangle|=\frac12\sum_i\|v_i\|.
+\]
+\begin{center}\begin{tikzpicture}[scale=.92]
+\coordinate (a) at (0,0);\coordinate(b) at (4,0);\coordinate(z) at (0,3);
+\draw[teal,fill=teal!5,thick](a)--node[below]{$4$}(b)--node[above right]{$5$}(z)--node[left]{$3$}cycle;
+\foreach \n/\v in {a/a,b/b,z/z}\node[site] at (\n){$\v$};
+\fill[rust](1,.95) circle(2pt)node[below right]{$u$};
+\node[lab] at (2,-.9){$\wt(\{a,b,z\})=6$};
+\begin{scope}[shift={(7.4,0)}]
+\draw[wire](0,0)--(5,0);\draw[teal,dashed](0,0)--(2.5,1.9)--(5,0);
+\node[site] at (0,0){$a$};\node[site] at (5,0){$b$};\node[site] at (2.5,0){$m$};\node[site] at (2.5,1.9){$z$};
+\draw[rust,thick,->](2.5,.38)--node[right]{$h$}(2.5,1.53);
+\node[lab] at (2.5,-.9){偏离线段的代价是二阶小量};\end{scope}
+\end{tikzpicture}\end{center}
+左图中 $a,b$ 已有一位，复制给 $z$ 多付 $6-4=2$，再传给内部点 $u$ 多付 $0$。若标签有 $8$ 种值，所有数字乘以 $3$。一般地，多付的代价为
+\[
+ \frac{\|a-z\|+\|z-b\|-\|a-b\|}{2}\,\log q .\tag{2}
+\]
+右图中若 $\|a-b\|=2L$，$z$ 高出中点 $h$，则每比特的增量为
+\[
+ \sqrt{L^2+h^2}-L=\frac{h^2}{\sqrt{L^2+h^2}+L}\le\frac{h^2}{2L}.
+\]
+\block{可在别处重复使用的不等式}{原张量若还携带其他数据，只要这些位置明确带有同一标签，复制不等式仍把增量控制在式 (2) 以内。对纯公共标签是等式。后面会用到同一种估计，让目标的一阶变化压过搬运的二阶损失。}
+\src{定位\quad \rs{7} 的复制不等式和均宽定理。多边形的半周长公式限于平面，任意维数可用高斯定义。}
+
+\pg{triangle}{03.5\quad 证明研读 III}{半周长为何由代数强迫}
+计算均宽和证明谱值等于均宽，是两道题。现在只假定有一个谱空间。三点的二元公共指标价格记作 $D$，三条线的长度和记作 $P$。先做一件完全离散的事。
+\head{从三条线筛出近乎平方多的公共标签}
+令三个独立线指标为 $i,j,k\in[n]$，三方依次看到 $(i,j),(j,k),(k,i)$。取集合 $B\subseteq[\lfloor n/3\rfloor]$，它没有非常数三项等差数列。引用 Behrend 构造，可使 $|B|=n^{1-o(1)}$。各方分别保留
+\[
+ j-i\in B,\qquad k-j\in B,\qquad k-i\in 2\cdot B=\{2b:b\in B\}.
+\]
+若三项差是 $b_1,b_2,2b_3$，就有 $b_1+b_2=2b_3$，故 $b_1=b_2=b_3$。幸存三元组形如 $(i,i+b,i+2b)$。任一局部指标对都能恢复整组三元组，各方遂能独立将自己的指标改名为同一个编号。取 $i\le\lfloor n/3\rfloor$ 已有 $n^{2-o(1)}$ 个编号。
+\[
+ (2-o(1))D\log n\le P\log n\quad\Longrightarrow\quad D\le P/2.\tag{3}
+\]
+\head{反向必须用到周围的空间}
+在完整欧氏平坦空间中，同时平移全部指标得到的谱值是有界凸函数，故恒定（有界性来自搬运引理）。可用联合凸性把 $\delta$ 视为凸包的函数。先考虑齐次情形。对 Minkowski 和 $K+L=\{x+y:x\in K,y\in L\}$，把所有顶点对的标签先放在 $x_i$，再放到 $y_j$，在中点处取联合凸性，放大两倍，得 $\delta(K+L)\le\delta(K)+\delta(L)$。
+
+下页证明加线段时取等号。设 $T$ 是三角形，三条有向边为 $v_i$。差体 $T+(-T)=\sum_i[0,v_i]$，因右侧顶点候选恰为零与六个顶点差。因此
+\[
+ P=\delta(T+(-T))\le\delta(T)+\delta(-T)\le P.
+\]
+最后一步对两个三角形各用式 (3)。每一个都必须等于半周长。我们没有预设镜像会得到相同的谱值。
+\src{定位\quad \rs{7} 第 5 节。式 (3) 对一般谱三点也成立，反向论证要求其周围存在整个欧氏平坦空间。}
+
+\pg{minkowski}{03.6\quad 证明研读 IV}{从三角形到任意凸包}
+这里引用两条深引理。第一条是 $H$ 对所有腿的位置联合凸。第二条是公共标签的复制不等式，特别给出以下交集非空时的次模性
+\[
+ \delta(A\cup B)+\delta(A\cap B)\le\delta(A)+\delta(B).
+\]
+\textbf{凸包。} 增添一条携带同一指标的腿，放在已有站点时，可局部复制，代价不变。放在它们的凸组合处，凸性给出同样的上界，丢掉新增腿又给反向界。因此 $\delta$ 只依赖凸包。以下仍先取齐次情形。
+\head{为何加一条线段一定增加整段的长度}
+将多面体 $K$ 的顶点集沿 $v$ 平移 $0,1,\ldots,m$ 步。每次把相邻两层并到前面的层上，交集至少含有完整的上一层。次模性与平移不变性给出
+\[
+ m\|v\|\le\delta(K+[0,mv])\le\delta(K)+m\big(\delta(K+[0,v])-\delta(K)\big).
+\]
+左端只要取一对相距 $m\|v\|$ 的点。除以 $m$ 后令 $m\to\infty$，结合次可加性，得 $\delta(K+[0,v])=\delta(K)+\|v\|$。特别地，单位 $d$ 维立方体的共享代价就是 $d$。
+\head{三角形为何够用}
+保持 $K$ 不动，重复前页的差体论证，得 $\delta(K+T)=\delta(K)+\wt(T)$。支撑函数 $s_K(u)=\max_{x\in K}\langle u,x\rangle$ 将 Minkowski 和变成加法。引用三角形支撑函数的稠密性，可把 $s_K$ 在单位球面上一致逼近为 $s_{P_+}-s_{P_-}$，其中 $P_\pm$ 均为有限个缩放三角形的 Minkowski 和。于是 $K+P_-$ 接近 $P_+$。由单调性及加小立方体的估计，$\delta$ 关于 Hausdorff 距离连续。消去两边三角形的贡献，极限给 $\delta(K)=\wt(K)$。
+
+若起初不齐次，凸性给出 $\delta(tK)/t$ 随 $t$ 单调不减。两端取极限均给齐次系统，因而两端均为 $\wt(K)$，中间也只可能是这个数。
+\look{逻辑检查}{到此得到的是一道条件命题。还必须证明任意维欧氏空间确实能同时容纳这样一族谱点。这是欧氏几何论文最重的部分。}
+\src{定位\quad \rs{7} 中 ew.tex 的均宽定理与三角形逼近引理。}
+
+
+\pg{copy}{03.7\quad 核心构造}{如何少付一份复制费}
+已有 $r\ge2$ 个站点带同一标签 $h\in\{0,\ldots,q-1\}$，此外还带任意数据。把标签附加到 $z$ 得 $T'$。记原有站点集为 $I$，新集合为 $J=I\cup\{z\}$。要证明
+\[
+ H(T')-H(T)\le[\delta(J)-\delta(I)]\log q.
+\]
+直接买一份 $J$ 上的共享标签，当然可以把值传给 $z$。关键是操作结束时还能在 $I$ 上收回一个独立的 $q$ 值标签。下面在复数域给出构造。
+\head{第一步，用插值实现一条整数等式}
+各旧站点增加变量 $v_j$，新站点增加 $g$，都在 $0$ 至 $q-1$ 中。强制
+\[
+ g=h+\sum_{j=2}^r v_j-(r-1)v_1.\tag{4}
+\]
+给第一点、其余旧点、新点分别配局部单项式，次数依次为 $q-1-h+(r-1)v_1$、$q-1-v_j$ 和 $g$。乘积次数为 $r(q-1)$ 恰等价于式 (4)。用 $L=2r(q-1)+1$ 个值插出这一系数，只需让 $J$ 共享取值点的编号。每一项都能在各站点独立计算。
+\head{第二步，用两次退化精确筛选}
+要让 $g=h$，给每项乘 $t^{(g-h)^2}$，再取常数项。看似 $gh$ 无法局部计算，但式 (4) 让 $hg=h^2+\sum_{j\ge2}h v_j-(r-1)h v_1$，右边每项恰好都能局部计算。允许各点有负幂，乘起来的总幂仍非负。
+
+此时 $\sum_{j\ge2}v_j=(r-1)v_1$。再用各点平方之差作指数，因
+\[
+ \sum_{j\ge2}v_j^2-(r-1)v_1^2=\sum_{j\ge2}(v_j-v_1)^2,
+\]
+只留下 $v_1=\cdots=v_r$，这个公共值与 $h$ 独立。用第 \pageref{pg:W} 页的幂次插值控制两次退化，得到 $H(T')+\delta(I)\log q\le H(T)+\delta(J)\log L$。
+\block{消去常数}{对 $m$ 份一起做，将 $q$ 换为 $q^m$。因 $\log L=m\log q+O_r(1)$，除以 $m$ 即得目标。对 $A\cap B$ 逐点复制到 $B$，并保留 $A$ 上原副本，逐项相加便得到前页的次模性。}
+\src{定位\quad \rs{7} 第 5 节复制不等式。有限域版本还用扩域与谱闭性，不能直接假定有任意多不同取值点。}
+
+\pg{cat}{03.8\quad 存在证明的几何部分}{曲率从哪条代数规则中来}
+称一个度量空间带有谱结构，如果它每个有限子集都能相容地测量张量，且线的代价等于距离。论文先把有限配置扩张，使任意两点间都可插入线段，再经完备化。这里所说的“平坦”指等距嵌入其中的整个 $\R^d$。
+\head{联合凸性比逐个移动更强}
+设每个指标沿自己的等速测地线 $x_i(t)$ 移动。需要的是
+\[
+ H(T;x(t))\le(1-t)H(T;x(0))+tH(T;x(1)).
+\]
+若一根线的两端同时从 $a$ 到 $b$，右端为零。分别做凸插值只给 $2t(1-t)d(a,b)$，因为这样会混入两端处在不同位置的情形。要消掉这些交叉项，原稿使用外代数。若 $L_i$ 表示与 $e_i$ 作外积，$D_j$ 表示沿对偶基收缩，展开交替符号便得
+\[
+ D_jL_i+L_iD_j=\delta_{ij}\,\mathrm{Id}.
+\]
+右边是一条线乘恒等算子，左边是两种经过相邻外幂的分解。调节外幂的维数比，可把两种分解的代价平衡。对端点配置逐次应用这种分解，控制同时移动时的位置相关性。这是联合凸性证明的关键构造，此处引用其结论。
+\head{非正曲率提供带平方的节省}
+对 $x,y$ 的中点 $m$ 和任意 $z$，论文用两种交叉分解及其展平秩界证明谱空间可作 CAT(0) 扩充。其核心度量不等式为
+\[
+ d(z,m)^2\le\tfrac12 d(z,x)^2+\tfrac12 d(z,y)^2-\tfrac14d(x,y)^2.\tag{5}
+\]
+在欧氏空间中展开内积得到等号。三条长为 $1$ 的树枝中，若 $x,y,z$ 是三个末端，左侧为 $1$，右侧为 $3$。这说明树和欧氏空间都有非正曲率，二者的等号结构有很大差别。
+\look{哪里仍需证明}{式 (5) 保证测地线唯一。它本身没有保证哪怕一个平面存在，一棵树就是反例。下一步必须用张量运算排除“维数永远停在某处”的可能。}
+\src{定位\quad \rs{7} 第一部分的区间扩张、联合凸性、交叉分解和几何定理。这里列出入口与输出，未展开交叉分解的秩估计。}
+
+\pg{flat}{03.9\quad 存在证明的反证结构}{假如所有平坦空间都有维数上限}
+这是长证明的路线图。用域转移，反设在某有限域上，最大的平坦维数为 $k\ge1$。紧性与立方体填充引理意味着，任何谱配置都不能任意精确地逼近更高一维单位立方体的角点距离，否则缩放并取极限就会出现更大的平坦空间。
+\head{第一条路线把几何缺口变成严格节省}
+取二的幂 $m>k+1$，用 $\F_2^{2m}$ 的 $m$ 维子空间作为编号，任意映到谱空间。按 $r=m-\dim(U\cap V)$ 分组，记像的距离平方平均为 $B_r$。这儿的 $\F_2$ 与张量的底域无关。
+
+在一个共同的 $(m-r-s)$ 维空间上，分别加入两种 $r$ 维块与两种 $s$ 维块，四种组合组成四边形。由式 (5) 推出的四边形不等式，两条对角线平方和不超过四边平方和。随机更换基取平均，得 $2B_{r+s}\le2B_r+2B_s$，特别是 $B_m\le mB_1$。
+
+若最末步等号成立且 $B_1=1$，原稿的等号分析将平均等式加强为逐对等式。固定 $m-k-1$ 根共同基向量，在另 $k+1$ 对独立方向中分别二选一，所得点的距离平方就是 Hamming 距离，正好还原被禁止的立方体。紧性进而给统一的 $\eta>0$ 使
+\[
+ B_m\le(m-\eta)B_1 .
+\]
+由此构造有界度图来控制大量接线。另一组固定的局部替换配合谱比较，把原网络写成一批较省线的网络之和。为真正计算这个和，还要记录每个分支选择的布线，并将同类查询批量排序、查表，才能减少每份规模。
+\head{第二条路线支付记录与排序的成本}
+带地址的置换门同时检验地址构成置换、载荷按地址一一对应。把远端放在各坐标轴的正负方向，距离之差近似读出坐标。若极限中还出现横向自由度，就得到被排除的额外维度。由此可构造廉价的近似置换门。对 $2^h$ 条 $h$ 位记录，固定任意 $\eps>0$，所需三价顶点数为 $O_\eps(2^h h^{1+\eps})$。
+\src{定位\quad \rs{7} 第二、三部分，特别是引理 11.3。等号传播、从严格差构造有界度图和置换门递归是引用的深步骤。}
+
+\pg{diag}{03.10\quad 两条路线合并}{为什么压缩得太好会自相矛盾}
+\head{先约定“近似”是什么意思}
+记 $I$ 为借来的若干恒等线的积，网络应当实现 $f\KR I$，实际输出 $X$。固定数据指标后，要求在指定的所有平坦放置中
+\[
+ H(X-f\KR I)\le H(I)-D,\qquad D>0.
+\]
+误差的系数可以很大。它不能携带与所有借出线路一样多的独立信息。串接这些门，展开每一处的正确项与误差项，非主项至少含一个误差，故至少节省一次 $D$。还要用式 (1) 支付分支数的对数。不能直接宣称节省等于错误次数乘 $D$。
+\head{让借来的线穿过很多个单元}
+在网格上让多次模拟共用线路，只把轨道的两端暴露出来。把外端放到远处，直行部分由恒等线支付，斜接头只多付 $O(g^2/R)$，这里 $g$ 是网格边长，$R$ 是远端距离，这正是式 (2) 后面的估计。同时，式 (1) 的罚项会随 $R$ 增大。原稿选参数使两类损失都小于误差余量。于是任意固定多项式级的对数节省都能通过有限轮迭代获得，并仍有严格差额。
+\head{对角化的最后一步可以完全看懂}
+先固定一个能读控制串 $a$ 的通用网络 $Z(a)$，再为整个网络做压缩，得到 $\widetilde Z(a)$。这使得对每个控制串都有
+\[
+ H\big(Z(a)-\widetilde Z(a)\big)<H(I).\tag{6}
+\]
+压缩足够强，原网络就有空间求值压缩网络的描述，并另加一条恒等分支。原稿通过把带权路径和分配到网格，严格实现这个自指步骤。此时才选择那个把压缩描述带回自身的程序 $a_*$，得到
+\[
+ Z(a_*)=\widetilde Z(a_*)+I.
+\]
+代回式 (6) 即得 $H(I)<H(I)$。若压缩网络允许依赖已经选定的 $a_*$，就得不到这个矛盾。
+\block{结论}{不存在最大的平坦维数。最后用高维正交标架上的集中性和紧性，在极限中消除放置方向的影响。直接平均若干谱点通常破坏乘法性，这解释了为何还要取集中极限。}
+\src{定位\quad \rs{7} 中 descent、diagonal 与 Hilbert 空间部分。此处的谱值误差不同于第五讲的范数误差。}
+
+
+\unit{第四讲\quad 复杂性与组合}
+\pg{mm}{04.1\quad 矩阵乘法}{为什么三条线正好是一道算法题}
+令 $X,Y,Z$ 为 $n\times n$ 矩阵。由 $\tr(XYZ)=\sum_{ik}(XY)_{ik}Z_{ki}$，把 $Z$ 当成独立变量，就能读出乘积 $XY$ 的每个条目。于是矩阵乘法对应三阶张量
+\[
+ M_n=\sum_{i,j,k=1}^n e_{ij}\otimes e_{jk}\otimes e_{ki}.
+\]
+一项纯张量对应把 $X$ 的一个线性组合与 $Y$ 的一个线性组合相乘，再按固定权重分发到所有输出。故秩是双线性算法的最少乘法数。
+\head{从固定尺寸到指数}
+把两个指标合并编号，$M_a\KR M_b\simeq M_{ab}$。若有秩 $r$ 的 $b$ 阶分解，可把每个条目换成小矩阵并递归，代价满足 $C(n)\le rC(n/b)+O_b(n^2)$。展平给 $r\ge b^2$，故指数至多 $\log_b r$，即使相等时多出对数因子也无妨。非整幂的尺寸补零即可。
+
+反向，电路中每个门只保留关于 $(X,Y)$ 的双次数 $(0,0),(1,0),(0,1),(1,1)$。一个乘法门对 $(1,1)$ 只新增至多两个交叉乘积，故双线性秩至多是乘法门数的两倍。指数层面这个常数消失。于是形式算术电路的指数满足
+\[
+ \omega=\log\RR(M_2)=\max_{\vv\in\Spec}\log\vv(M_2).
+\]
+\head{三条线的精确化简}
+把 $(i,j),(j,k),(k,i)$ 分别交给三方。三个独立指标恰好沿三边共享，所以 $H(M_n)=P\log n$。若三方公共一位的代价为 $D>0$，则 $H(\Delta(r))=D\log r$。由秩分解 $P\log n\le D\log r$。取全谱，得到
+\[
+ \boxed{\quad\omega=\max\frac{P}{D}.\quad}
+\]
+\block{经典测量的极限}{单腿熵谱点在每条边上给 $d_{ij}=\theta_i+\theta_j$，故 $P=2,D=1$。这是因为跨边的两方都可取均匀边缘，第三方的边缘是纯态。再怎么调三个权重，所得比值都等于 $2$。}
+\src{定位\quad \rs{8}，\rs{9}。指数是允许任意固定 $\eps>0$ 的 $O_\eps(n^{\omega+\eps})$ 意义下的下确界。}
+
+\pg{tripod}{04.2\quad 临界比值}{同样的三段距离，两个共享代价}
+\begin{center}\begin{tikzpicture}[scale=.96]
+\begin{scope}\coordinate(A) at (0,0);\coordinate(B) at (3.7,0);\coordinate(C) at (1.85,3.2);
+\fill[teal!6] (A)--(B)--(C)--cycle;\draw[wire](A)--node[below]{$2$}(B)--node[right]{$2$}(C)--node[left]{$2$}cycle;
+\foreach \p in {A,B,C}\node[site] at (\p){$\p$};
+\node[lab] at (1.85,-1){欧氏平面中的三点\\[2pt]$D=3,\quad P/D=2$};\end{scope}
+\begin{scope}[shift={(7.5,0)}]\coordinate(A) at (0,0);\coordinate(B) at (3.7,0);\coordinate(C) at (1.85,3.2);\coordinate(O) at (1.85,1.07);
+\foreach \p in {A,B,C}{\draw[rust,thick](O)--node[above right,inner sep=1mm]{$1$}(\p);\node[site] at (\p){$\p$};}
+\fill[rust] (O) circle(2.1pt);
+\node[lab] at (1.85,-1){临界三叉配置的端点\\[2pt]$D=8/3,\quad P/D=9/4$};\end{scope}
+\end{tikzpicture}\end{center}
+在右图按树上的路程量距离。图形只说明 $d_{AB}=d_{BC}=d_{CA}=2$，并没有证明 $D$ 的值。三点可以等距画在平面里，但要连同三叉中心、周围点和全部张量的谱值一起延伸到平面，就受到额外的限制。
+\head{上界要排除所有更大的比值}
+对任意三点，令 $r_A=(d_{AB}+d_{AC}-d_{BC})/2$，其余循环定义。则 $r_i\ge0$，$d_{ij}=r_i+r_j$。这只是三个数的重参数化。令 $s=\sum r_i$，有 $P=2s$。多项式乘法退化给以下强约束，零臂时倒数和的倒数按零计。
+\[
+ D\ge s-\left(\sum_i 1/r_i\right)^{-1}\ge\tfrac89s .\tag{7}
+\]
+第二步是 Cauchy 不等式 $s\sum_i1/r_i\ge9$。于是 $P/D\le9/4$。等号要求三臂等长，且第一步也必须紧。下一页单独推导方阵上界。
+\head{下界要证明临界值不能被排除}
+所有测量都满足式 (7)，逻辑上仍可能全都取严格大于 $8s/9$ 的值。新研究的下界证明从 $\omega<9/4$ 出发导出矛盾。得到等号后，再由谱的紧性和等号条件，方可推出有一个谱点的三点数据缩放为图中右侧。不要用这个事后推论循环证明下界。
+\src{定位\quad \rs{9} 导言及命题 8.1，\rs{8} 的加权不等式。右图表达临界数据的几何模型。}
+
+\pg{partial}{04.3 A\quad 从复制到部分直和}{同一个输入做两次乘法，怎么算价}
+本页到第 \pageref{pg:upper} 页给出一条连续的方阵上界证明。先设底域为复数。固定三方谱点 $\vv$，归一化 $D=1$，写 $H=\log\vv$，$d=d_{23}$。令 $U\oplus_1 V$ 表示第一方共用同一个输入，第二、三方各自保留分块编号的\key{部分直和}。例如同时计算 $fg_1,fg_2$，只给第一方一个 $f$。
+\head{用类型计数支付复制费}
+记 $Z=U\oplus_1 V$。在 $Z^n$ 中只保留恰有 $j$ 次使用 $U$ 的分支。第二、三方只看自己的分支序列就能筛选它们。剩下 $m=\binom nj$ 种排列，第一方还不知道排列。用第 \pageref{pg:copy} 页的复制不等式，把排列也送给第一方，每位至多付 $1-d$。现在三方都知道排列，就可逐块重排为相同顺序，得到 $m$ 个 $U^jV^{n-j}$ 的完整直和。因此
+\[
+ nH(Z)+(1-d)\log m\ \ge\ \log m+jH(U)+(n-j)H(V).
+\]
+令 $j/n\to p$，得到对每个 $p\in[0,1]$ 都成立的估计
+\[
+ H(Z)\ge pH(U)+(1-p)H(V)+d\,h_2(p).\tag{A}
+\]
+这里没有除以 $d$，所以当两方距离为零时仍能使用。
+\head{让三条边具有相同权重}
+令 $t=(d_{12}+d_{13}+d_{23})/3$，式 (3) 给 $t\ge2/3$。定义
+\[
+ K(T)=\frac1{6t}\sum_{\pi\in S_3} H(\pi T),\qquad \Phi(T)=2^{K(T)}.
+\]
+$\pi$ 表示交换三条腿。对六个排列用同一 $p$ 套用式 (A)，熵项的平均系数恰为 $t$。除以 $t$ 后可对 $p$ 优化，用第 \pageref{pg:quant} 页的二元熵恒等式，得
+\[
+ \boxed{\quad\Phi(U\oplus_1V)\ge\Phi(U)+\Phi(V).\quad}
+\]
+\block{何时知道精确值}{两块相同时，$U\oplus_1U$ 恰是 $U$ 乘上一条位于第二、三方间的二元线。$K$ 在积上相加，且对任一二元线取一，故 $\Phi(U\oplus_1U)=2\Phi(U)$。这一步只用部分直和，未声称 $\Phi$ 是新谱点。}
+\src{定位\quad \rs{8} 第 4.2 至 4.4 节。这里用第三讲的复制不等式重组了部分直和的证明。}
+
+\pg{degen}{04.3 B\quad 从子空间到商空间}{把两个同尺寸的卷积变成一长一短}
+设 $V_b$ 是次数小于 $b$ 的一元多项式空间，$C(a,b)$ 代表 $V_a\times V_b\to V_{a+b-1}$ 的乘法。定义 $P(a,b)=\Phi(C(a,b))$。我们将证明
+\[
+ 2P(a,b)\ge P(a,b-1)+P(a,b+1)\qquad(b\ge2).
+\]
+\head{第一步，找一个与乘法相容的子空间}
+考虑以下两个线性映射。正合表示第一个映射单射，第二个满射，中间的像等于核。变量记 $z$。
+\[
+ 0\longrightarrow V_{b-1}\xrightarrow{\ \iota\ }V_b\oplus V_b
+ \xrightarrow{\ \sigma\ }V_{b+1}\longrightarrow0,
+ \quad \iota(u)=(-zu,u),\quad\sigma(g,h)=g+zh.
+\]
+$\sigma$ 满射，因为常数项至 $b-1$ 次项可由 $g$ 提供，最高项可由 $zh$ 提供。$g+zh=0$ 迫使 $h$ 次数小于 $b-1$，故核恰为 $\iota$ 的像。
+
+固定 $f\in V_a$。映射 $(g,h)\mapsto(fg,fh)$ 把 $\iota(u)$ 送至 $\iota(fu)$，而 $\sigma(fg,fh)=f\sigma(g,h)$。因此它在核上是短卷积，在商空间上是长卷积。给输入和输出分别选择先核后补空间的基，矩阵具有形式
+\[
+ \begin{pmatrix}C(a,b-1)_f&*\\0&C(a,b+1)_f\end{pmatrix}.
+\]
+换基只依赖于空间，故对所有 $f$ 都有效。
+\head{第二步，消去交叉项}
+把第一块行乘 $u$，第一块列乘 $u^{-1}$，对角不变，星号块乘 $u$。取 $u^0$ 项即留下两块的部分直和。为什么这一步能用谱点单调性？
+
+一般地，设对 $T$ 的各腿施以 Laurent 多项式矩阵 $L_i(u)$，乘完所得无负幂且常数项为 $T_0$。取 $n$ 次幂，各腿 $L_i(u)^{\otimes n}$ 的幂次范围为 $O(n)$。取总次数为零的所有组合，每个组合给 $T^n$ 的一个局部像，固定腿数下只有多项式多个这样的项。故 $T_0^n\rest\mathrm{poly}(n)T^n$。这一证明在有限域也有效。
+\block{结论}{原来两份的 $\Phi$ 值是 $2P(a,b)$。退化不会增加 $\Phi$，退化后应用上页部分直和界即得离散凹性。交换两个输入也给另一变量的凹性。}
+\src{定位\quad \rs{8} 中 Amanov、van den Berg、Zuiddam 的引理 3.6。}
+
+\pg{triple}{04.3 C\quad 卷积表的中间块}{为什么一个长卷积能同时容下三份}
+用 $C(a,3h+a-1)$ 计算。固定第一方的第 $i$ 个基向量 $z^i$，$0\le i<a$。把第二方作行、第三方作列，从零开始编号。对任意行号 $j$，只有第 $j+i$ 列为一，其余为零。因此每一行的非零位置只向右偏移 $0$ 到 $a-1$ 格。
+\head{故意让行宽与列宽互换}
+令 $L=a+h-1$。把行分成 $h,L,h$，列分成 $L,h,L$ 三段。前 $h$ 行只触及前 $L$ 列，最后 $h$ 行只触及最后 $L$ 列。对每个切片都得到
+\[
+ \begin{array}{c|ccc}
+ &L&h&L\\\hline
+ h&C_i&0&0\\
+ L&*&B_i&*\\
+ h&0&0&C_i
+ \end{array}
+ \qquad C_i=\text{$C(a,h)$ 的第 $i$ 个切片}.
+\]
+中间块使用局部行 $r$、列 $s$，满足 $L+s=h+r+i$，即 $r=s+a-1-i$。把局部行列同时倒序，$r'=L-1-r$，$s'=h-1-s$，则 $r'=s'+i$。这正是 $C_i^{\mathsf T}$。所以中间块给了一份交换第二、三条腿的卷积。
+
+将中间块行乘 $u$，中间块列乘 $u^{-1}$，取常数项就能删掉两个星号块。由于 $\Phi$ 对换腿不变，由部分直和界得
+\[
+ P(a,3h+a-1)\ge 3P(a,h).
+\]
+\head{最后处理域和插值的问题}
+对无限域，用 $a+b-1$ 个点求值、逐点乘、再插值。对有限域也可在形式有理函数域 $\K(u)$ 中选不同点。把局部求值和插值矩阵在 $u=0$ 处展开成 Laurent 级数。负幂有限，截断到足够高次就能保留乘积中所有不大于零的幂。上页的常数项论证便给 $\vv(\pi C(a,b))\le a+b-1$。同一方法可用于复制不等式中有限域的插值步骤。
+\block{手算检查}{取 $a=h=3$，卷积表为 $11\times13$，行分成 $3,5,3$，列分成 $5,3,5$。保留的三块共有 $15+15+15$ 个格子。每个切片实际保留 $3+3+3$ 个一。}
+\src{定位\quad \rs{8} 的引理 3.11。若只把两个乘积错开放进长多项式，中间空档的作用就很难看见。}
+
+\pg{upper}{04.3 D\quad 上界的最后一步}{多项式乘法为何给出四分之九}
+固定一个三方谱点 $\vv$，记 $\vv(M_n)=n^{3t}$。这是因为每条线的谱值都是 $n$ 的固定次幂。令
+\[
+ C(a,b)=\sum_{i=0}^{a-1}\sum_{j=0}^{b-1}x_i y_j z_{i+j},\qquad
+ P(a,b)=\left(\prod_{\pi\in S_3}\vv(\pi C(a,b))\right)^{1/(6t)}.
+\]
+这里 $C$ 是多项式乘法，$\pi$ 置换三条腿。$P$ 在这里表示对称化的数。次数界允许用 $a+b-1$ 个点插值，域足够大时直接得 $P(a,b)\le(a+b-1)^{1/t}$。有限域可用扩域和退化版本。
+\head{代入两条卷积不等式}
+前面三页的两条性质合在一起。$P$ 对每个变量离散凹，即相邻增量不增，且
+\[
+ P(a,3h+a-1)\ge3P(a,h).
+\]
+关键是增长三倍却仅多付一次与 $a$ 有关的边界。现在只需做差分。令 $D_a=P(a,a)$，$H_a=2D_a/(3a-1)$。从 $b=a$ 走到 $4a-1$，平均斜率至少为 $H_a$，故第一步增量及它之前的一步都至少为 $H_a$。
+
+从 $(a-1,a-1)$ 经 $(a-1,a)$ 走到 $(a,a)$，由对称性和上一段知
+\[
+ D_a-D_{a-1}\ge H_{a-1}+H_a
+ \quad\Longrightarrow\quad
+ H_a\ge\Big(1+\frac1{3(a-1)}\Big)H_{a-1}.
+\]
+因 $H_1=1$，立方再用 $(1+x)^3\ge1+3x$，连乘即 $H_a^3\ge a$。于是
+\[
+ a^{4/3}\le \tfrac{3a-1}{2}a^{1/3}\le D_a\le(2a-1)^{1/t}.
+\]
+取对数除以 $\log a$ 并令 $a\to\infty$，得 $4/3\le1/t$，即 $3t\le9/4$。这对每个 $\vv$ 成立，故 $\omega\le9/4$。
+\block{这个指数的含义}{离散凹性把大步长上的增长变成逐步增长。线性的 $a$ 乘上连乘所得的 $a^{1/3}$，就是 $4/3$。再按三条腿作换算，得到 $3/(4/3)$。}
+\src{定位\quad \rs{8}。结合前面三页，就得到从局部变换到方阵指数上界的完整论证。}
+
+\pg{lower}{04.4\quad 下界的机制}{矩阵乘法为何会牵动列表判重}
+对 $w$ 取大整数。给一张含 $2^w$ 个 $2w$ 位字的列表，检验所有字是否互不相同，记所得零一张量为 $D_w$。每份输入有 $N=2w\,2^w$ 位。计算模型为每个顶点至多接三位的张量网络，内部比特求和，输出是每个输入对应的正确系数。体积计入线路和顶点。
+\head{两条独立的估计}
+\textbf{引用下界。} 存在固定 $\sigma>0$，即使允许把 $t$ 张列表的线路任意混接，只要输入独立且 $1\le t\le2^w$，计算 $D_w^t$ 的体积也超过 $tNw^\sigma$。证明用到带标签的路由和计数下界。
+
+\textbf{假设严格加速。} 若 $\omega<9/4$，某个固定尺寸就有严格节省的双线性算法。将有限多个系数及其代数关系专化到有限域仍保留该分解。根据式 (7) 与前页对偶，临界三叉价格便不可能出现。
+
+核心引理把这一排除用于一族由球面上标记点控制的张量。标记点规定系数，谱空间的站点则用于计算代价。标记点相撞时有低维收缩分解。在严格加速假设下，原稿由此得到两种互补操作。一种将数据集中到较少的节点，控制各腿比特宽度的平方和。另一种以每条 $u$ 位记录 $O(u^p)$、某个 $p<2$ 的成本，批量排序和查表。因为 $p<2$，足够宽时前者的收益能覆盖后者。
+\head{迭代到矛盾}
+取 $0<\eta<\sigma$。压缩定理给某个 $\gamma>0$，每输入位体积 $x_j$ 经一轮满足如下形式的估计，$h$ 与 $w$ 同阶。
+\[
+ x_{j+1}\le h^{-\gamma}x_j+O(h^\eta),\quad x_0=O(w^2).
+\]
+排序后查相邻字给出初值。固定 $J>2/\gamma$，展开几何和得 $x_J=O(w^\eta)$。定理同时控制批量增长，仍有 $t\le2^w$。这与第一条估计矛盾。
+\look{这一页说明了什么}{上界对所有谱点施加约束，下界证明若约束始终不紧，网络就会出现已知不可能的压缩。两条长引理是证明的核心，最后的迭代只负责合并它们。}
+\src{定位\quad \rs{9} 第一、二节与球面张量、网络体积部分。\rs{8} 中某类退化方法的界限，单独不能推出算法下界。}
+
+\pg{lens}{04.5\quad 看见渐近谱的一部分}{把无限维对象投影到一张图上}
+归一化为公共标签价格 $D=1$。记录三条边上的价格，组成对称矩阵 $P$，对角为零。Huanyi Zhou 的后续工作给出三阶边权投影的刻画。对全一矩阵 $J$，可取值恰满足
+\[
+ J-2P\succeq0,\qquad d_{12}+d_{23}+d_{31}\ge2.
+\]
+这里的 $\succeq0$ 表示半正定。只保留 $d_{12}=s,d_{13}=d_{23}=t$ 的截面。矩阵在 $(1,-1,0)$ 方向的特征值为 $2s$。余下两维的行列式要求 $2-2s\ge2(1-2t)^2$，所以
+\[
+ \tfrac12\le t\le1,\qquad 2-2t\le s\le4t(1-t).
+\]
+\begin{center}\begin{tikzpicture}[x=13cm,y=4.3cm]
+\fill[teal!12] (.5,1) plot[domain=.5:1,samples=60](\x,{4*\x*(1-\x)})--cycle;
+\draw[->,ink](.46,0)--(1.08,0)node[right]{$t$};\draw[->,ink](.5,-.045)--(.5,1.17)node[above]{$s$};
+\draw[wire] plot[domain=.5:1,samples=60](\x,{4*\x*(1-\x)});\draw[ink,thick](.5,1)--(1,0);
+\draw[rust,dashed](.59,1.07)--(1.035,.18);\draw[grayblue,dotted](.75,0)--(.75,.75)--(.5,.75);
+\foreach \x/\n in {.5/{1/2},.75/{3/4},1/1}\node[below] at (\x,0){$\n$};
+\node[left] at (.5,.75){$3/4$};\node[left]at(.5,1){$1$};\fill[rust](.75,.75) circle(2.5pt);\node[lab,above right] at (.75,.76){$s+2t=9/4$};
+\node[lab,below left] at(.76,.46){$s+2t=2$};\node[lab]at(.85,.425){可行区};
+\end{tikzpicture}\end{center}
+沿直线 $s+2t=\text{常数}$ 向上移动，最后触到抛物线的点为 $(3/4,3/4)$。这时 $P$ 的三条边相等，总和为 $9/4$。经典单腿熵点与欧氏平面给出的点落在底边。若把第三维的相对指数改为 $k$，优化目标随之变成 $ks+2t$。对上边界求导得矩形指数
+\[
+ \omega(1,1,k)=\begin{cases}2,&0<k\le1/2,\\1+k+1/(4k),&k>1/2.\end{cases}
+\]
+可行域凸且在交换两条等权边时不变，所以在对称截面取极值足够。
+\src{定位\quad \rs{10} 定理 4.19、图 4。该刻画用到了矩形指数结果，适合用来理解几何，不能作为上页下界的独立证明。}
+
+\pg{sun}{04.6\quad 向日葵猜想}{把一个禁形条件变成共享标签}
+若 $r$ 个不同集合的任意两两交集都相同，就称它们构成一朵 $r$ 瓣向日葵，共同部分叫核心。固定 $r\ge3$，要证明不含向日葵、每个集合大小至多 $k$ 的集合族，规模至多 $B_r^k$，底数与底集大小、$k$ 都无关。
+\head{先做两个不损失指数阶的化简}
+给每个集合补私有元素，使大小恰为 $k$。再把底集元素独立均匀染成 $k$ 色，每个集合成为彩虹集的概率是 $k!/k^k\ge e^{-k}$。所以只损失至多 $e^k$ 倍，就可假定每个集合每色取一个元素，写成一个长度为 $k$ 的词。
+\begin{center}\begin{tabular}{c@{\quad}ccc@{\hspace{1.5cm}}ccc}\toprule
+&\multicolumn{3}{c}{每列全同或全异}&\multicolumn{3}{c}{第二列部分重复}\\\midrule
+第一行&$a$&$b$&$c$&$a$&$b$&$c$\\第二行&$a$&$d$&$e$&$a$&\textcolor{rust}{$d$}&$e$\\第三行&$a$&$f$&$g$&$a$&\textcolor{rust}{$d$}&$g$\\\bottomrule\end{tabular}\end{center}
+从族中允许重复地选 $r$ 个词。若每列都全同或全异，有一列全异便迫使这 $r$ 个词互异，从而构成向日葵。故无向日葵时，唯一能通过所有列检验的情形是 $r$ 个词完全一样。
+\head{把剩下的自由度精确计价}
+设词族大小为 $N$，第 $i$ 组站点 $S_i$ 独立共享一个词编号。初始代价为 $\sum_i\wt(S_i)\log N$。逐列消去部分重复，在全同列返回同一非零辅助张量。最后各组只剩同一个编号，代价变成 $\wt(\cup_i S_i)\log N$。若每列净代价至多为 $f_r$，且放置满足 $\rho=\wt(\cup_i S_i)-\sum_i\wt(S_i)>0$，单调性给
+\[
+ \rho\log N\le k f_r,\qquad |\mathcal F|\le\big(e\,2^{f_r/\rho}\big)^k.
+\]
+\block{最难的条件}{字母可能有任意多位。逐位发送会使 $f_r$ 依赖字母表。原稿成对合并符号以缩短名称，并把误判项精确减去。平面放置让逐层修正的净代价可求和。该引理与正的 $\rho$ 要在同一放置中成立。}
+\src{定位\quad \rs{11} 第一部分。固定瓣数的指数界与最优底数是否为 $O(r)$ 是不同强度的问题。}
+
+\pg{vp}{04.7\quad 算术电路}{为什么不同切割的和也能控制}
+算术复杂性类 $\mathsf{VP}$ 要求多项式规模的算术电路，$\mathsf{VNP}$ 还可对多项式个布尔变量的全部取值求和，均采用多项式次数界。给图 $G=(V,E)$ 的每条边一个 $q$ 值指标，每个顶点一张独立变量表。定义状态和
+\[
+ Z_{G,q}=\sum_{a\in[q]^E}\prod_{v\in V}X_{v,a|_{E(v)}} .
+\]
+三角形就给 $\tr(XYZ)$。一般地，每条边两端选中的标签必须相同，故系数张量是独立等式线的积。把第 $i$ 条边的两个端点指标放在 $\pm e_i$，每条边独占一个正交方向。令 $w=\log q$，目标代价恰为 $2|E|w$。
+\head{一个低秩切割究竟节省多少}
+某个加数在顶点切割 $U\mid U^c$ 上展平秩为 $R$。把两侧的局部表放在两个辅助点，连接一条 $R$ 维线，就能生成此项。起初两点都放原点。令 $s$ 为 $U$ 侧所有端点向量之和。内部边的两端恰好抵消，$b$ 条跨边彼此正交，故 $\|s\|=\sqrt b$。
+
+把 $U$ 侧辅助点移到 $\lambda u$，其中 $u=s/\sqrt b$。单位端点 $x$ 的距离满足 $\sqrt{1-2\lambda\langle x,u\rangle+\lambda^2}\le1-\lambda\langle x,u\rangle+\lambda^2/2$。辅助线新增 $\lambda\log R$。故对这一项
+\[
+ H(T)\le 2|E|w-\lambda(w\sqrt b-\log R)+|E|w\lambda^2.
+\]
+若 $\log R<w\sqrt b$，对 $\lambda$ 取最优值，便节省至少 $(w\sqrt b-\log R)^2/(4|E|w)$。只要每项节省都严格超过式 (1) 的总和罚项，目标就不可能被这些项表示。
+\head{电路如何落入这个模型}
+对 $d$ 个顶点，小算术电路沿中间次数拆分并按变量组取系数，可给至多 $2^d$ 项，每项在某个两边均至少 $d/3$ 个顶点的切割上秩受电路规模控制。$r\times r$ 网格每个这种切割都跨越 $\Omega(r)$ 条边。若 $\log R\le w\sqrt b/2$，每项就省 $\Omega(w/r)$。站点均宽至多 $2|E|$，故分支费为 $O(r^4)$。取 $r\asymp w^{1/6}$，前者压过后者。由此某项 $\log R=\Omega(w\sqrt r)$。取 $q=n$ 再投影回大网格，得超多项式下界。各边标签可用布尔变量枚举，所以该族在 $\mathsf{VNP}$ 内。
+\look{固定什么，改变什么}{每一项可以换辅助点与切割。所有端点及测量 $H$ 始终相同，所以最后仍能相加。这给出 $\mathsf{VP}\ne\mathsf{VNP}$，不能直接推成布尔 $\mathsf P$ 与 $\mathsf{NP}$ 的分离。}
+\src{定位\quad \rs{11} 中的网格论文，切割估计及网格部分。给出了几何估计的推导，电路分解与投影引用原稿。}
+
+
+\unit{第五讲\quad 算术比较}
+\pg{modular}{05.1\quad 先承认旧工具会失效}{一个系数可以在两种意义下很小}
+普通谱点不能分辨 $T$ 和 $10^{-1000}T$，因为非零数乘是可逆局部变换。矩阵 $\diag(1,t)$ 当 $t\ne0$ 时秩为二，在 $t=0$ 时却降为一。要把一个范数估计送进张量几何，必须额外获得稳定性。
+\head{实数误差与整除误差可以在同一坐标发生}
+有理数 $x=2^k a/b$，其中 $a,b$ 都是奇数，定义 $|x|_2=2^{-k}$。数 $2^{100}$ 在实绝对值下巨大，在 $2$ 进绝对值下很小。若一个坐标的误差等于 $2^{100}+2^{-100}$，则合起来在两个绝对值下都很大。我们仍知道它是两个有结构的误差之和。这条信息要保留下来。
+\head{从允许的转化重新定义谱}
+给有理张量先乘标量选取整代表。记 $X\rest_{\rm M}Y$，若对每个 $\eps>0$ 和每个正整数 $c$，所有充分大的 $n$ 都可实现
+\[
+ X^n=P_n+G_n+L_n,\quad P_n\rest\lfloor2^{\eps n}\rfloor Y^n,
+ \quad(G_n)_i\in2^{cn}\Z,\quad |(L_n)_i|\le2^{-cn}.
+\]
+实现 $P_n$ 的映射须用二进有理系数，即分母为二的幂，且其绝对值及既约分母均至多 $2^{O(n)}$。常数可依赖 $X,Y,c,\eps$。
+
+\textbf{为何要求任意精度率？} 复合两次转化时，外层映射可能扩大内层小误差 $2^{Cn}$ 倍，又可能用分母吃掉 $Cn$ 位整除性。先固定外层，再给内层多要求 $C$ 加若干位的单位精度，即可吸收。这解释了传递性为何与高度条件相关。
+\block{第二次使用 Strassen 对偶}{原稿证明这一关系仍给出半环预序，且渐近闭包已包含在定义内。因此 $X\rest_{\rm M}Y$ 当且仅当每个对该序单调的谱点都满足 $\vv(X)\le\vv(Y)$。这些点是普通谱点中的一个子集。还要重新证明这个更小的集合仍然容纳各维欧氏空间。}
+\src{定位\quad \rs{12} 第 5 节的模比较定义、谱比较引理和定理 5.8。下页先验证模比较保持秩。}
+
+\pg{det}{05.1 补充\quad 一个完整证明}{两种误差叠在一起，秩为何还可靠}
+从定义出发，证明 $X\rest_{\rm M}Y$ 时，任一固定切割的展平秩仍不能增加。取整代表，反设两秩分别为 $r>s$。在 $X$ 的展平中选一个可逆的 $r\times r$ 整矩阵 $A$。在 $X^n$ 中只看该子矩阵的 $n$ 次 Kronecker 幂所对应的行列。记 $D=r^n$，$B_n$ 为同位置的近似项 $P_n$，则
+\[
+ M_n=A^{\otimes n}+2^{cn}N_n=B_n+L_n,\qquad N_n\in\Z^{D\times D}.
+\]
+这里把 $G_n$ 的负号吸收进了 $N_n$。选 $\eps>0$ 使 $2^\eps s<r$，再固定 $c>\max\{v_2(\det A),1+\log r\}$。以下两个方向会对同一个行列式给出互相冲突的界。
+\head{有限处保证它不为零}
+逆矩阵 $A^{-1}$ 的每个分母整除 $|\det A|$，故 $(A^{-1})^{\otimes n}$ 的分母至多损失 $nv_2(\det A)$ 位整除性。将上式左乘此矩阵，在奇分母有理数环中模二，得到
+\[
+ (A^{-1})^{\otimes n} M_n\equiv I_D\pmod 2.
+\]
+所以 $\det M_n\ne0$。它又是整数，故 $|\det M_n|\ge1$。
+\head{无穷处迫使它趋于零}
+$B_n$ 的秩至多 $k_n=2^{\eps n}s^n=o(D)$。误差每个元素至多 $2^{-cn}$，故算子范数不超过 $D2^{-cn}\le2^{-n}$。在 $B_n$ 的核上，$M_n$ 就等于误差。由奇异值的极小极大原理，至少 $D-k_n$ 个奇异值至多 $2^{-n}$。
+
+余下的奇异值可能很大。不过，映射的高度和参与相加的坐标个数给出上界 $2^{Cn}$，其中 $C$ 可以依赖已经固定的 $c$。把奇异值相乘，
+\[
+ \log |\det M_n|\le Cnk_n-n(D-k_n)=nD\big[(C+1)k_n/D-1\big]<0.
+\]
+与前段矛盾，证毕。
+\block{这段证明值得记住}{整除性只负责保住非零，范数只负责压小绝大多数方向。两个估计各自都不需要控制对方留下的极端情况。}
+\src{定位\quad \rs{12} 第 5 节，模预序引理的展平秩部分。$v_2$ 表示因子 2 的重数。}
+
+\pg{twoerr}{05.2\quad 定量工具}{双误差稳定性定理}
+固定平面内的有限站点 $S$。目标 $Y=\KR_\nu\Delta_{I_\nu}(d_\nu)$ 是若干独立共享指标的积。写 $w(Y)=\sum_\nu\wt(I_\nu)\log d_\nu$。对任意张量 $X$，令 $\Pp(X)$ 为在\key{整个平面}上相容、对线取欧氏长度的全部普通复谱系统的 $H(X)$ 的上确界。它们在 $Y$ 上一致，故 $\Pp(Y)=w(Y)$。
+\block{引用定理\quad 平面版}{若 $Y=Z+G+L$，逐坐标有 $Z_i\in2^{-b}\Z$、$G_i\in2^q\Z$，$b\ge0,q\ge1$ 为整数，令
+\[
+ \epsilon=\frac{\|L\|_F}{\|Y\|_F},\qquad
+ \alpha=\log(1+3\epsilon),\qquad \beta=\frac b{b+q}.
+\]
+当 $\alpha+\beta<1$ 时，记 $D_Y$ 为包括零在内的坐标总数，则
+\[
+ (1-\alpha-\beta)\,[w(Y)-\Pp(Z)]
+ \le (\alpha+\beta)\diam(S)\log D_Y+\wt(S)\log 3.\tag{8}
+\]}
+\head{将一次估计变成渐近无节省结论}
+对 $Y^n$ 使用上式。坐标总数是 $D_Y^n$，范数为 $\|Y\|_F^n$，代价为 $nw(Y)$。若相对误差趋于零且 $b_n/q_n\to0$，将式 (8) 除以 $n$ 得
+\[
+ \liminf_n\frac{\Pp(Z_n)}n\ge w(Y).
+\]
+若 $Z_n$ 又是 $m_n=2^{o(n)}$ 个固定站点集 $S$ 上的线网络经局部映射后之和，令 $C_j$ 为第 $j$ 项的总加权线长。对每个系统用式 (1)，取上确界得 $\Pp(Z_n)\le\max_j C_j+\wt(S)\log m_n$。所以
+\[
+ \max_j C_j\ge nw(Y)-o(n).
+\]
+\look{读准结论}{至少一个加数须足够贵。$G$ 可任意大，$L$ 无须满足整除条件。定理没有声称每个固定的 $H$ 在 $Z$ 上都接近 $w(Y)$，也没有把任意目标张量换进来。}
+\src{定位\quad \rs{12} 定理 1.1、推论 1.2。$\|L\|_F=(\sum_i |L_i|^2)^{1/2}$。}
+
+\pg{unittri}{05.3\quad 一份可以直接核算的下界}{三角形上多出来的半个比特}
+单位正三角形的三点共同分享 $n$ 比特。令 $d=2^n$，$Y_n=\sum_{j=1}^d e_j\otimes e_j\otimes e_j$。它的 $d^3$ 个坐标中只有 $d$ 个一，因此
+\[
+ w(Y_n)=\tfrac32 n,\quad D_{Y_n}=2^{3n},\quad \|Y_n\|_F=2^{n/2}.
+\]
+取 $b_n=\lceil\sqrt n\rceil$、$q_n=n$，相对误差至多 $1/n$。于是 $\alpha\le3/(n\ln2)$，$\beta=O(n^{-1/2})$，代入式 (8) 得 $\Pp(Z_n)\ge3n/2-O(\sqrt n)$。即便允许 $2^{\sqrt n}$ 个网络相加，至少一个网络仍需 $3n/2-O(\sqrt n)$ 位线容量。相比只连接两点所需的 $n$ 位，线性差额完整保留下来。
+\head{每个切割都相同，结论仍可差得很远}
+考虑下列三项之和，它把一条线分别放在三条边，每次第三个点都固定在 $e_1$。
+\[
+ U_d=\sum_{j=2}^d\big(e_1\otimes e_j\otimes e_j+e_j\otimes e_1\otimes e_j+e_j\otimes e_j\otimes e_1\big).
+\]
+按第一条腿展平，第一行在 $(j,j)$ 处取一，第 $j$ 行在 $(1,j),(j,1)$ 处取一。各行非零且支撑不交，秩为 $d$。其余两种切割由对称性也给 $d$，与 $Y_n$ 完全相同。可是式 (1) 给
+\[
+ \Pp(U_d)\le\log(d-1)+\tfrac32\log3\le n+2.378.
+\]
+举例说，$n=20$ 时，三条腿各有 $1\,048\,576$ 维。任何单切割都给相同的 $20$ 比特，几何比较却给出 $30$ 对至多 $22.378$。下界与上界之差至少以每份半比特的速度增长。
+\block{可推出什么}{若有人声称可从 $U_{2^n}$ 经局部变换与次指数个加数，在上面的两类误差内生成 $Y_n$，两式相减就会得到 $n/2\le o(n)$。该例把谱点、普通和界、均宽和稳定性四件工具连了起来。}
+\src{定位\quad \rs{12} 第 1 节的三角形例子。这里的网络限制在给定三个站点，若引入辅助站点还应检查总宽度。}
+
+\pg{tails}{05.4\quad 证明研读 V}{两个误差参数为什么恰是这两个数}
+把 $M$ 个局部目标 $Y=Z+G+L$ 连起来。先处理 $L$，暂时把 $Z+G=Y-L$ 当作一项，因为它的相对范数至多 $1+\epsilon$，单独的 $G$ 却没有这种界。
+\head{范数尾部}
+先在独立积上算。含 $j$ 个 $L$ 的项，按目标范数归一化后至多为 $\epsilon^j(1+\epsilon)^{M-j}$。给 $j>lM$ 的项乘上大于一的 $2^{j-lM}$，得到
+\[
+ \sum_{j>lM}\binom Mj\epsilon^j(1+\epsilon)^{M-j}
+ \le [2^{-l}(1+3\epsilon)]^M .
+\]
+只要 $l>\log(1+3\epsilon)=\alpha$，这部分就指数小。在实际收缩网络中，范数一般不能这样直接相乘。原稿给每个端口施加独立随机带符号置换。对输入宽度为 $d$ 的矩阵块 $V$，有 $\E\widetilde V^*\widetilde V=(\|V\|_F^2/d)I$。符号消去非对角项，置换平均对角项。逐层取条件期望后，上式在均方根意义下继续有效。
+\head{整除尾部}
+剩下的项再把 $Z+G$ 展开。若其中有 $j$ 处取 $G$，每处至少贡献 $q$ 位二进整除性。每个别的位置即使都带有最坏的分母，也只损失 $b$ 位，因为 $L=Y-Z-G$ 也在同一网格中。总的整除指数至少为
+\[
+ jq-(M-j)b=(q+b)M\Big(\frac jM-\frac b{q+b}\Big).
+\]
+只要 $j/M>u>\beta=b/(b+q)$，这一项便带线性多位整除性。两次截断后，每个保留项至少有 $1-l-u$ 比例的位置仍为 $Z$。
+\head{为何能回到均宽}
+原稿让小块铺满格点，用同址的校验关系 $z=-x-y\pmod d$ 连接相邻块。沿一般方向扫描时，每个校验由已知口唯一确定剩下的口。按方向平均边界上的信息量，内点线性项消失，每块留下 $\max_x\langle g,x\rangle$，正好是均宽的积分核。配合模谱空间上的下界，保留项不得损失这部分信息。三类位置的选择熵最多为 $\log3$，即式 (8) 最后一项的来源。
+\src{定位\quad \rs{12} 第 8 节。两条尾估计可独立验证，边界扫描、由边界推回单块的比较定理为引用部分。}
+
+\pg{trace}{05.5\quad 从有理数到数域}{域迹怎样生产双误差分解}
+设 $K/\Q$ 是有限扩张，数域中的数可经若干嵌入 $\sigma$ 看成复数。迹把它们相加，$\tr_{K/\Q}(a)=\sum_\sigma\sigma(a)$。代数整数的迹是整数。对 $K=\Q(\sqrt2)$，$a=x+y\sqrt2$ 有两个像，和为 $2x$。如果 $x,y$ 是整数，这个和自动被 $2$ 整除。张量按坐标取迹即可。
+\head{先看标量论证}
+若 $N\in2^q\Z$，$0<|N|<2^q$ 就不可能。用数域中的乘子 $\xi$ 迫使 $\tr(\xi a)$ 含有高次素因子，再在各复嵌入分别控制 $\sigma(\xi a)$ 的大小，就有望得到矛盾。若某个共轭项数值很大，这一办法可能完全失效。
+\head{把标量的“小”分成结构和误差}
+想让指定嵌入处的 $T$ 接近昂贵的目标 $Y$。选择 $\xi$，使一个嵌入的贡献近似保留，其他某些贡献被压低。遇到复共轭对，要合并两项，因而常用接近 $1/2$ 的系数。对允许放大的嵌入，用结构简单、谱值小的表达式近似。记它们的总和为 $A$，剩余误差为 $R$。于是
+\[
+ \underbrace{\tr_{K/\Q}(\xi T)}_{G}=Y+A+R,
+ \qquad Y=\underbrace{-A}_{\text{结构项}}+\underbrace{G}_{\text{整除项}}+\underbrace{(-R)}_{\text{小范数项}}.
+\]
+这还不能直接代入式 (8)，因为 $A$ 可能有复系数。原稿通过对大幂组织多项式表达式、控制系数高度与舍入精度，构造符合二进分母条件的有理结构项 $Z$。同时 $\xi$ 必须满足各处的大小和整除约束，须用数域近似及格点估计证明它存在。
+\block{最重要的放宽}{某个嵌入处可以有很大的系数，只要整个张量能由少量低代价的局部网络描述。把这些巨大的系数在局部映射里吸收，谱值仍受控制。取迹后，这种结构信息可以同另一些嵌入的范数信息一起使用。}
+\src{定位\quad \rs{12} 导论、数域部分特别是定理 16.4。严密的取迹估计还要分别控制乘子、分母和余项。}
+
+\pg{adelic}{05.6\quad 所有赋值放在一起}{乘积公式的张量版本}
+\focus{从本页起用自然对数。} 对非零有理数 $a$，素因子分解给 $\ln|a|_\infty+\sum_p\ln|a|_p=0$，其中 $|p|_p=p^{-1}$。这就是乘积公式。比如 $12$ 给 $\ln12-2\ln2-\ln3=0$。有限处的整除程度和无穷处的大小精确抵消。
+
+在数域 $K$ 上，$v$ 遍历所有非等价的绝对值，称为地方。取延拓自有理数的规范化绝对值，令 $n_v=[K_v:\Q_{v_0}]/[K:\Q]$，其中 $v_0$ 是下方的有理地方。对系数向量 $T=(t_i)\ne0$ 定义
+\[
+ F_v(T)=\begin{cases}(\sum_i|t_i|_v^2)^{1/2},&v\mid\infty,\\ \max_i|t_i|_v,&v\nmid\infty,\end{cases}
+ \quad h(T)=\sum_v n_v\ln F_v(T).
+\]
+数域乘积公式给 $h(aT)=h(T)$。选一个非零坐标并在每处比较，又得 $h(T)\ge0$。使用全虚数域，即无实嵌入的数域，可以容纳有理数据，例如取 $\Q(i)$。
+\block{引用定理\quad 全局与局部比较}{对固定全虚数域上的平面放置，存在全局几何泛函 $H$。对每个 $\lambda>0$，可在各处同时选取局部泛函 $P_v$ 的概率分布，对每个非零 $T$ 有
+\[
+ G_v(T)=H(T)+\lambda\ln F_v(T)-P_v(T)\ge0,
+ \qquad \sum_v n_v\E G_v(T)\le\lambda h(T).\tag{9}
+\]
+每个支持中的局部泛函都满足逐点上界，全局估计使用期望。}
+展开左边即得 $\sum_v n_v(\E P_v(T)-H(T))\ge0$。同一括号内先相减，再求和。标量 $a$ 满足 $H(a)=0$、$P_v(a)=\lambda\ln|a|_v$，于是精确恢复乘积公式。对一般张量，$G_v$ 测量各处比先验上界少了多少。
+\look{不能任意拼接}{局部线性映射的算子范数至多为一时，$P_v$ 不增。更一般地，原稿定义的 $K$ 线性操作 $L$ 若在带任意辅助指标的情形下使 $H$ 至多增加 $a$，则 $P_v$ 至多增加 $a+\lambda\ln\|L\|_v$。这条估计把几何控制带回每个地方，求和时仍须用定理给出的同一套选择。}
+\src{定位\quad \rs{13} 定理 A.1。本定理利用模谱平面并另作放大、提升、取迹和正则化，不能由式 (8) 一行推出。}
+
+\pg{soft}{05.6 补充\quad 从局部上界到可加量}{为什么无穷处恰好多出二分之一}
+固定 $v$，比较一个候选局部量 $P_v$ 与上界 $U_v(T)=H(T)+\lambda\ln F_v(T)$。$U_v$ 在积上可加，但直和时有两个不同的相加规则。如何找一个兼容的尺度？
+\head{先让每个分支都一样}
+取 $m$ 份 $T$ 的直和。所有站点都要记录共同分支，故 $H$ 增加 $\wt(S)\ln m$。无穷处的平方范数增加为原来的 $m$ 倍，$\ln F_v$ 增加 $\frac12\ln m$。有限处的最大范数保持不变。因此 $U_v$ 此时恰好增加 $c_v\ln m$，其中
+\[
+ c_v=\begin{cases}\wt(S)+\lambda/2&v\mid\infty,\\ \wt(S)&v\nmid\infty.\end{cases}
+\]
+这解释了正确尺度的来源，仍需证明有局部泛函对所有不同分支都满足相应的直和规则。
+\head{不同分支如何合并}
+考虑 $(A\oplus B)^n$。把恰有 $pn$ 处选 $A$ 的词放进一组。每项积的局部值为 $n[pa+(1-p)b]$，其中 $a=P_v(A), b=P_v(B)$。同组有 $\binom n{pn}$ 项。用上段的同项规则和自然对数计数，每份的贡献为
+\[
+ pa+(1-p)b+c_v[-p\ln p-(1-p)\ln(1-p)]+o(1).
+\]
+全体只有 $n+1$ 组。若组间合并的损失是 $O(\ln(n+1))$，每份就只需取最大值。微分给 $p/(1-p)=\exp((a-b)/c_v)$，代回即得
+\[
+ \operatorname{soft}_{c_v}(a,b)=c_v\ln(e^{a/c_v}+e^{b/c_v}).
+\]
+当 $c_v=0$ 时取极限得到 $\max(a,b)$。这和第二讲的熵公式完全一致，只是单位变了。
+\head{全局存在性的难点}
+逐个预先挑选局部函数没有理由满足式 (9)。原稿先在有限张量清单上用大幂、数域提升和取迹证明相容的总量估计。再利用只含有限多个局部要求的分离论证与紧性得到同时适用的分布，通过上述按类型分组的正则化实现直和律。下页的例子只需要直和与标量两条规则。
+\src{定位\quad \rs{13} 第一部分的定理 A.1 及其证明。这里推出尺度和正则化公式，局部泛函族的存在性引用原稿。}
+
+\pg{diagp}{05.7\quad 一个二维的完整计算}{模素数的秩看不见多少层整除性}
+将 $T_m=\diag(1,p^m)$ 的两条腿放在相距 $1$ 的站点，$p$ 为素数，$m\ge1$。在有理数域上秩为二，模 $p$ 后秩为一。两种秩对 $m=1$ 和 $m=100$ 都给一样的回答。
+\head{一般局部直和律}
+写 $c_v=\wt(S)$（有限处），在无穷处则取 $c_v=\wt(S)+\lambda/2$。当 $c_v>0$，局部直和满足
+\[
+ P_v(A\oplus B)=c_v\ln\big(e^{P_v(A)/c_v}+e^{P_v(B)/c_v}\big).
+\]
+标量规则与此式一起立即给出 $P_v(T_m)$。记 $a=m\lambda\ln p$，$c_\infty=1+\lambda/2$。下表每一行列出一个地方的值。
+\begin{center}\begin{tabular}{@{}ccccl@{}}\toprule
+地方 &$H$&$F_v$&$P_v$&$G_v$\\\midrule
+$v\mid p$ &$\ln 2$&$1$&$\ln(1+e^{-a})$&$\ln2-\ln(1+e^{-a})$\\
+其他有限处 &$\ln 2$&$1$&$\ln2$&$0$\\
+$v\mid\infty$ &$\ln 2$&$\sqrt{1+p^{2m}}$&$c_\infty\ln(1+e^{a/c_\infty})$&由式 (9) 代入\\\bottomrule\end{tabular}\end{center}
+若 $p=2,\lambda=1,m=1$，则有限处差额为 $\ln(4/3)\simeq0.288$。$m=3$ 时变成 $\ln(16/9)\simeq0.575$。随着 $m$ 增长，它严格增加并趋于 $\ln2$。要探测更深的层次，可以调小 $\lambda$。
+\head{手算一次全局比较}
+取 $\lambda=2$，记 $x=p^m$。无穷处 $P_\infty=2\ln(1+x)$，有限处 $P_p=\ln(1+x^{-2})$。有理数据在同一有理地方以上的各权重之和为一。式 (9) 的求和不等式等价于
+\[
+ (1+x)^2(1+x^{-2})\ge4.
+\]
+这里甚至可用 $1+x\ge2\sqrt x$ 和 $1+x^{-2}\ge2/x$ 得到更强的 $8$。当 $m=0$ 时 $T_0$ 是公共二元标签，两处差额均为零，但它的欧氏高度仍为 $\tfrac12\ln2$。所以全局不等式可以严格。
+\src{定位\quad \rs{13} 定理 A.1 之后的例子。局部测量连续地感知素数幂，大小受高度控制。}
+
+
+\unit{第六讲\quad 三条数论路线}
+\pg{abc}{06.1\quad 只数一次素因子}{abc 的缺口为什么是一次可用的节省}
+设 $a,b,c$ 是互素正整数，$a+b=c$。记 $\rad(n)=\prod_{p\mid n}p$。比如 $1+8=9$，$\rad(1\cdot8\cdot9)=6$。经典 $abc$ 要求对每个 $\eps>0$ 存在统一常数 $K_\eps$，使 $c\le K_\eps\rad(abc)^{1+\eps}$。个别 $c$ 大于根基并不违背它。
+
+记 $h=\ln c,r=\ln\rad(abc)$。若命题失败，就能在固定 $\eta=\eps/(1+\eps)>0$ 下找到任意大高度的三元组满足 $r\le(1-\eta)h$。我们甚至能挑一个任意长的序列，让每个高度远大于前面所有高度之和。
+\head{假设能造出一个整数}
+设 $a\le b$。假想有非零整数 $N$，对某个大偶数 $T$ 满足
+\[
+ \frac1T\ln |N|\le\frac{h+\ln a}{2},\qquad
+ \big(x/\rad(x)\big)^{T/2}\mid N\quad(x=a,b,c).
+\]
+由于 $a,b,c$ 两两互素，有限处的整除量可以相加。对 $N$ 使用乘积公式，得到
+\[
+ 0\le\frac{h+\ln a}{2}-\frac{\ln a+\ln b+\ln c-r}{2}
+ =\frac{r-h}{2}+O(1)\le-\frac{\eta h}{2}+O(1).
+\]
+关键抵消是 $\ln a$ 原封不动地消掉。$b\in[c/2,c]$ 使 $\ln b=h+O(1)$，即使 $a=1$ 也不受影响。
+\head{实际得到的是三张矩阵}
+原稿为第 $i$ 组数据构造三张整矩阵 $S_{i,\ell}$，各有适合自己的地方，满足
+\[
+ \frac1T\sum_v n_v\min_{1\le\ell\le3}\ln\|S_{i,\ell}\|_v\le-\eta h_i/4.
+\]
+无穷处选择适合控制大小的那张，每个素数处选择带最多整除性的那张。构造利用赋予 Witt 坐标两套权重的多项式消失估计，取出素因子指数超过一的部分。这里引用构造。
+\look{缺的一步}{逐处选择不同矩阵完全可能令和为负。举例，标量 $2,3$ 的逐处最小对数之和为 $\ln2-\ln2-\ln3<0$。必须让各地的选择共同约束同一个对象。}
+\src{定位\quad \rs{14} 的直接证明导言与有限障碍定理。这里以 $h$ 表高度，将 $H$ 留给几何谱值。}
+
+\pg{localchoice}{06.1 补充 A\quad 逐处选择}{同一对象，各地分解可以不同吗}
+接下来两页给出一个可以独立使用的引理。仍取第 \pageref{pg:adelic} 页的全虚数域，$X\ne0$ 为定义在该域上的张量，站点集固定，宽度为 $w>0$。设 $\Sigma$ 包含所有无穷处，并包含 $X$ 有非整坐标的所有有限处。它是有限集。
+\head{先排除一种不可能的分解}
+设有 $\delta>0$ 和一列 $a_v\in\R$，满足 $\sum_{v\in\Sigma}n_va_v<0$。声称不存在一串无界的正整数 $N$，使每个 $v\in\Sigma$ 都有定义在该数域上的分解
+\[
+ X^N=E_{v,N}+Z_{v,N},\quad \ln F_v(E_{v,N})\le Na_v,
+ \quad H(Z_{v,N})\le N(H(X)-\delta).
+\]
+关键是 $E$ 项只控制范数，$Z$ 项只控制几何谱值，两项还允许随地方改变。
+
+\textbf{证明。} 暂略下标。由 $E=X^N-Z$ 和普通和界，$H(E)\le NH(X)+w\ln2$。反向用 $Z=X^N-E$ 和三角不等式，有 $\ln F_v(Z)\le NB_v+\ln2$，其中 $B_v=\max(\ln F_v(X),a_v)$。
+
+现在才选择一个足够小的 $\lambda>0$，使所有 $v\in\Sigma$ 都有 $\lambda(B_v-a_v)<\delta/2$。这是全局 $H$ 不依赖 $\lambda$ 的用处。式 (9) 逐项给出
+\[
+ P_v(E)\le N(H(X)+\lambda a_v)+O(1),\quad
+ P_v(Z)\le N(H(X)+\lambda a_v-\delta/2)+O(1).
+\]
+局部普通和的代价至多是较大值加 $O(1)$。确切地说，先付直和费 $c_v\ln2$。有限处的合并映射 $(x,y)\mapsto x+y$ 算子范数为一。无穷处为 $\sqrt2$，每个站点至多再付 $\lambda\ln\sqrt2$。站点数固定，这些费用与 $N$ 无关。
+
+因 $P_v(X^N)=NP_v(X)$，除以 $N$ 取极限得到 $P_v(X)\le H(X)+\lambda a_v$。在 $\Sigma$ 外，整性给出 $P_v(X)\le H(X)$。取期望并加权求和，式 (9) 导致
+\[
+ 0\le \sum_v n_v(\E P_v(X)-H(X))\le\lambda\sum_{v\in\Sigma} n_va_v<0.
+\]
+\block{意义}{正是同一个 $X$ 出现在每个地方的左侧，乘积公式才把局部不等式连起来。证明没有要求所有地方选择同一对误差项。}
+\src{定位\quad \rs{14} 中 Placewise choice 命题前的引理。非零张量的各量有限，遇到零加数时直接删去即可。}
+
+\pg{localchoice2}{06.1 补充 B\quad 从幂回到单份}{一次选择最多损失多少}
+设各处从有限张分解表中选 $X=E_v+Y_v$，$E_v\ne0$。假定对某个 $\sigma>0$ 和 $h>2\ln2/\sigma$，有
+\[
+ \sum_v n_v\ln F_v(E_v)\le-\sigma h,\qquad
+ \max_{B=E,Y}\sum_v n_v\ln^+ F_v(B_v)\le 10h.
+\]
+其中 $\ln^+x=\max(0,\ln x)$，零处取零。扩大上页的 $\Sigma$，让分解表中每个非零张量在其外的范数都是一。置 $\alpha=\sigma/[2(\sigma+20)]$。我们证明
+\[
+ \boxed{\quad H(X)\le\max_v H(Y_v)+w\ln\frac{3}{2^\alpha-1}.\quad}\tag{B}
+\]
+\head{含少量差项时控制范数}
+将 $X^N=(E_v+Y_v)^N$ 中含至多 $\alpha N$ 个 $Y_v$ 的项合为一项。它的对数范数至多为 $Na_v$，其中 $u_v=\ln F_v(E_v)$，$z_v=\ln^+F_v(Y_v)$，
+\[
+ a_v=(1-\alpha)u_v+\alpha\max(u_v,z_v)+\one_{v\mid\infty}\ln 2.
+\]
+因为只有无穷处才要对最多 $2^N$ 项相加收费。加权求和得上界 $-(1-\alpha)\sigma h+20\alpha h+\ln2=-\sigma h/2+\ln2<0$，符合上页的第一项要求。
+\head{含许多差项时控制几何值}
+令 $r=\exp[(\max_v H(Y_v)-H(X))/w]$。由 $E_v=X-Y_v$，$e^{H(E_v)/w}\le(1+r)e^{H(X)/w}$。把其余项加起来记作 $Z$，按 $Y_v$ 的次数展开普通和界，得
+\[
+ \exp\frac{H(Z)-NH(X)}w
+ \le\sum_{j>\alpha N}\binom Nj(1+r)^{N-j}r^j
+ \le\Big(\frac{1+3r}{2^\alpha}\Big)^N .
+\]
+末步再次用 $2^{j-\alpha N}>1$。若 $1+3r<2^\alpha$，上页禁止的第二项也出现了，故只能 $1+3r\ge2^\alpha$。解出 $H(X)$ 即为式 (B)。
+\block{为什么下一页要把位置藏起来}{式 (B) 损失只依赖几何宽度和节省比例，与分解表长度无关。只要 $Y_v$ 在各地都可由同一个低价资源得到，我们就控制了整份 $X$。}
+\src{定位\quad \rs{14} 的 Placewise choice 命题。式 (B) 是把张量乘积公式应用于 $abc$ 的关键中间结果。}
+
+\pg{position}{06.2\quad 位置标记法}{怎样让同一个对象接受不同地方的检验}
+把每组的三个矩阵之差接到同一个传输装置上。原稿用 Witt 向量保留模素数幂的高阶信息，用截断 Taylor 系数记录多项式局部行为，再以 Hermite 插值把关系传到共同的有限维空间。作用可概括为两条线性规则。对选定的目标组，解码器抹去各组矩阵的差，而对目标组的第一张矩阵返回恒等映射。实际构造有受控的秩误差。
+\head{只让一个点知道位置}
+在辅助平面上放四点，两个点携带传输的列和行，另外两点携带平移参数。依次添加矩阵差，选择某一步前后的张量 $U,U'$，使 $H(U')-H(U)\le1/m_*$。之所以能选，是因为总增量有统一上界而列表足够长。记该步的目标第一块为 $C$，形成
+\[
+ X_m=\sum_{j=1}^m e_j^{(M)}\otimes U^{j-1}\otimes C\otimes U^{m-j}.
+\]
+这里按相同站点分组，额外的 $e_j$ 仅给行所在的 $M$ 点。比如 $m=3$ 有 $CUU,UCU,UUC$ 三块。此时并未向四个点发放共同的 $j$。
+\head{上界中为何没有多付一次位置费}
+每个地方都把目标第一矩阵写成当地最小矩阵加上差，得 $X_m=E_v+Y_v$。含差的部分 $Y_v$ 可由 $U'^m$ 一次局部筛选得到，故 $H(Y_v)\le mH(U')\le mH(U)+1$。其余 $E_v$ 的对数范数加权和很负，目标高度压过前面各高度重复 $m-1$ 次的损失。满足式 (B) 的条件后，对整份 $X_m$ 用该式，得
+\[
+ H(X_m)\le mH(U)+O(1)\quad (m\le m_*).
+\]
+\head{下界中为什么偏偏有位置费}
+固定张量清单后，取趋于无穷的素数 $p$ 及其上未分歧、剩余域为 $\F_p$ 的地方。引用剩余域比较，在规定规模下以 $o(1)$ 误差比较谱值。给两个测试点一个相同的测试指标 $j$。如果 $C$ 在第 $k$ 位，理想解码在 $j\ne k$ 时为零，$j=k$ 时返回数据。于是 $M$ 也与它们共享了 $j$。把标签复制到第四点完成直和。理想净收益为 $c_0\ln m$ 量级。固定 $j$，所有错位项删去被测位置后恰重组为 $X_{m-1}$，连同对位误差，每个 $j$ 只需处理两项。这样只合并 $2m$ 项，原稿的秩估计足以吸收误差。取 $m=m_*$ 充分大便与上界矛盾。
+\src{定位\quad \rs{14} 的 stacking、activation 与 residue 比较。若上界对 $m$ 个位置逐一处理再相加，式 (1) 恰好可能浪费掉这份对数收益。}
+
+\pg{four}{06.2 补充\quad 几何细算}{在四边形上算出位置的净收益}
+设传输的列、行分别在 $L,M$，测试点为 $A,T$。取 $0<\ell\ll1$，$G\ge1$，$0<t\le1$，并放置
+\[
+ A=(-1,0),\quad L=(0,t),\quad M=(\ell,t),\quad T=(\ell+G,0).
+\]
+\begin{center}\begin{tikzpicture}[scale=.95]
+\coordinate (A) at (0,0);\coordinate(L) at (2.75,1.85);\coordinate(M) at (4,1.85);\coordinate(T) at (11.6,0);
+\fill[teal!6](A)--(L)--(M)--(T)--cycle;
+\draw[wire](A)--(L)--node[above]{$\ell$}(M)--(T)--(A);
+\draw[dashed,rust,thick](A)--(M);\draw[dotted,grayblue,thick](L)--node[left]{$t$}(2.75,0)(M)--(4,0);
+\node[below] at (1.375,0){$1$};\node[below] at(7.8,0){$G$};
+\foreach \pt in {A,L,M,T}\node[site] at (\pt){$\pt$};
+\node[lab] at (5.8,-.93){纵向及短边已放大，斜虚线是已有标签的凸包边};
+\end{tikzpicture}\end{center}
+$A,T$ 为了选同一个测试位置，先支付 $|AT|\ln m$。若最终四点共享位置，就能用直和律读出 $w\ln m$，其中 $w$ 是四边形半周长。二者相差 $e\ln m$，且
+\[
+ e=\tfrac12\left(\sqrt{1+t^2}-1+\sqrt{G^2+t^2}-G\right)\ge t^2/6.
+\]
+检验成功时只有 $A,M,T$ 知道位置。将标签送至 $L$ 时，完整欧氏谱的复制费至多为 $\frac12\Delta\ln m$。原稿对剩余域只用较宽松的 $\Delta\ln m+o(1)$，其中
+\[
+ \begin{aligned}
+ \Delta&=|AL|+\ell-|AM|\\
+ &=\int_1^{1+\ell}\left(1-\frac{u}{\sqrt{u^2+t^2}}\right)du\le\ell t^2/2.
+ \end{aligned}
+\]
+最后一步用 $1-(1+x)^{-1/2}\le x/2$。取 $\ell=1/100$，即便按较宽松的估计，复制费占毛收益的比例也至多为 $3\ell+o(1)=3\%+o(1)$。高度 $t$ 只要固定为正，就留下一项随 $\ln m$ 发散的净收益。
+\look{参数选择的次序}{若先令 $t=0$，收益会消失。原文把 $G$ 取大来压低右侧传输费用，把 $t$ 取小来控制秩误差，最后才放大 $m$。本页隔离了位置标记的净收益，传输本身还需原文的秩界。}
+\src{定位\quad \rs{14} 的 Four points in the auxiliary plane 一节。另见同文理想匹配与误差分组部分。}
+
+\pg{vojta}{06.3\quad 从三元组回到曲线}{为什么高度理论中恰好出现系数一}
+再看 $x=a/c\in\mathbb P^1(\Q)$。用互素齐次坐标 $[a:c]$，射影高度为 $\ln\max(a,c)=\ln c$。模素数 $p$ 后，点 $x$ 接触 $0,1,\infty$ 三个标记点的条件分别是
+\[
+ p\mid a,\qquad p\mid(c-a)=b,\qquad p\mid c .
+\]
+至多一个条件成立。于是只记录某个素数有无接触，完全忽略接触阶数，所得\key{截断计数}为
+\[
+ N^{(1)}_{\{0,1,\infty\}}(x)=\sum_{p\mid abc}\ln p=\ln\rad(abc).
+\]
+这一步解释了 $abc$ 的根基为何自然出现在 Vojta 猜想里。
+\head{几何上系数如何变化}
+在射影直线上，微分 $dx$ 在无穷远处有二阶极点，因为局部参数 $u=1/x$ 给 $dx=-u^{-2}du$。故典范除子次数为 $-2$。加上 $r$ 个不同标记点，各贡献一，得到次数 $r-2$。一般光滑射影曲线的典范除子次数是 $2g-2$，加上边界 $D$ 得 $2g-2+\#D$。
+
+次数一的射影直线高度是 $h$。因此三点版的截断高度不等式，在 $\Q$ 上排除有限例外、吸收有界项后给
+\[
+ (1-\delta)h(x)\le N^{(1)}(x)+O_\delta(1).
+\]
+取 $\delta=\eps/(1+\eps)$，再指数化，得到 $abc$ 的 $1+\eps$。在一般数域或变动点的情形，判别式项与例外集合均须另外控制。
+\head{两个证明承担不同任务}
+前面几页的直接路线控制的是高度相隔很远的坏三元组能有多少。它排除了无穷发散序列，却不能仅凭这个数目界指出最后一个反例有多高。研究稿中整数 $abc$ 的显式阈值另由有效截断 Vojta 不等式在标记直线上的数值特化得到。知道阈值后，若 $\eps$ 为正有理数，求最优乘子可归结为有限枚举和整数幂比较。
+\block{读文献时的辨别}{有效意味着给定输入有终止的求解步骤。即使理论上可以枚举，所给阈值仍可能远远超出实际算力。}
+\src{定位\quad \rs{14} 的两个证明及曲线部分，\rs{18} 中 383 的正式范围。}
+
+\pg{erh}{06.4\quad 黎曼假设的算术端}{从一个整数同时感知许多素数开始}
+取不同整数 $0\le y_0,\ldots,y_M\le B$。Vandermonde 行列式为
+\[
+ N=\det(y_i^j)_{0\le i,j\le M}=\prod_{i<j}(y_j-y_i)\ne0.
+\]
+固定素数 $p$，把第 $j=kp+s$ 列所对应的 $X^j$ 换成 $X^s(X^p-X)^k$，其中 $0\le s<p$。新多项式仍首一且次数为 $j$，所以换基矩阵是单位三角形，行列式不变。由 Fermat 同余，整列都被 $p^k$ 整除。每个素数都可以重新换一套基，因而
+\[
+ \sum_{p\le M}\sum_{j=1}^M\lfloor j/p\rfloor\ln p\le\ln |N|\le\binom{M+1}2\ln B.
+\]
+除以总次数 $d=\binom{M+1}2$，每个素数前的系数在 $1/p-M/d$ 与 $1/p$ 之间。这已经能感知权重 $\ln p/p$。局限是必须有 $B\ge M$。若只想研究 $(x,qx]$ 上接近常数 $\ln q$ 的加权和，$\ln B$ 太大。
+\head{换成张量有什么额外空间}
+原稿使用一个与数域扩张相容的比较版本。对非零整张量 $T$，令 $B_v(T)$ 为满足统一局部控制的所有容许泛函在 $T$ 上的上确界，则
+\[
+ 0\le\sum_{v\nmid\infty}n_v\big(H(T)-B_v(T)\big)
+ \le\lambda\sum_{v\mid\infty} n_v\ln F_v(T).\tag{10}
+\]
+若 $T=p^a$，两端的非平凡量都是 $\lambda a\ln p$。若张量有一个坐标为一，普通的最大范数看不到公因子，但谱值仍可能在某些地方下降。上一讲 $\diag(1,p^m)$ 就展示了这种现象。要在式 (10) 的左边获得正贡献，必须对\key{每个}容许的局部泛函证明损失，因为这里取了上确界。
+\look{两个“谱”要分清}{Dedekind $\zeta_K(s)$ 的零点通过显式公式影响素理想计数。Strassen 谱用来估计编码这些计数的张量。论证没有把 $\zeta$ 的零点解释成某个张量的谱点。}
+\src{定位\quad \rs{15} 第 1、2 节及有限处上确界版本的乘积不等式。下一页先取 $K=\Q$ 说明原理。}
+
+\pg{digits}{06.5\quad 黎曼假设的几何端}{怎样增加重数，同时保住自由数位}
+假设在临界带有实部偏离 $1/2$ 的零点。利用函数方程可取实部大于 $1/2$ 的一侧。原稿的分析引理用带权显式公式，得到一组区间，在一定范围内同时伸缩时，其总对数长度不超过 $\ln q$，而 $\sum (\ln p)/p$ 超出 $\ln q$ 一个正量 $\epsilon$。这个量可以趋零，所以素数定理的主项与此相容。
+\head{为什么需要两个素数}
+设 $q$ 是固定辅助素数，$m$ 是 $q$ 的幂。目标是让被计数的素数 $p$ 看到高重数，并让辅助素数 $q$ 处的若干位仍自由。先看一位。令 $v,b\in\{0,\ldots,q-1\}$，写
+\[
+ y=q^m v=\underbrace{q^m(v-b^m)}_{w}+\underbrace{(qb)^m}_{z}.
+\]
+因 $b^m\equiv b\pmod q$，知道 $w\bmod q^{m+1}$ 只泄露 $v-b\bmod q$。固定这个差值后，$v$ 仍有 $q$ 种选择。$q$ 种 $y$ 在模 $q^m$ 下全为零，但用精确整数构成的 Vandermonde 矩阵却有 $q$ 个独立行。因而“精确值多透露了什么”本身可用秩的增长衡量。
+
+注意 $z$ 为 $m$ 次幂不保证 $p\mid z$。真正的构造还要把 $m$ 个因子分别展开，按平面位置筛选部分项，并在每个 $p$ 处用同余产生重数。几何筛选同时保护了在 $q$ 处的自由数位。直接把行列式取 $m$ 次幂会把上界也乘 $m$，没有收益。
+\head{两条路线最终比较同一个差额}
+设 $H$ 为特征零的几何泛函，$J$ 是相配的剩余域泛函。$T^+$ 比原始 $T$ 增加了余数和精确输出的副本，$\mathcal B$ 是假设余数彼此独立时复制它们的全部均宽费用，$n$ 是输出数。定义
+\[
+ e(T)=\frac{J(T^+)-H(T)-\mathcal B}{n}.
+\]
+算术端由素数过剩和式 (10) 推出每个合格构造均有 $e(T)\le o(1)$。几何端对同一对 $H,J$ 构造出一个合格族，使 $e(T)\ge c_0 A-o(A)$，其中 $A=\lfloor\sqrt{\ln m}\rfloor\to\infty$。这就排除了假设的零点。一般数域还须处理素理想和分解类型。
+\src{定位\quad \rs{15} 的算术上界和几何构造定理。$T^+$ 为附加副本后的张量。上式中 $T$ 包含其信号及放置数据。}
+
+\pg{binomial}{06.5 补充\quad 从余量到消失}{二项式系数能补回多少损失}
+上一页还没有解释素数过剩怎样控制 $e(T)$。先研究一个变量的简化模型。令 $E$ 表示选中的区间族，$S$ 表示相应素数权重和。假设 $S\ge\ln q+\epsilon$。若某非零量在有限处具有相当于 $m$ 份的整除贡献，每份计 $S$，而无穷处对数大小只到 $(m+A)\ln q$，乘积公式就会要求
+\[
+ m(\ln q+\epsilon)\le(m+A)\ln q,\qquad m\epsilon\le A\ln q.
+\]
+所以哪怕 $\epsilon\to0$，只要 $m\epsilon$ 增长得足够快，仍能令 $A$ 趋于无穷而远小于 $m\epsilon$。这就是要创造高重数的原因。
+\head{平移矩阵引入了一笔真实的补偿}
+当对一个变量做平移，展开 $(X+z)^l=\sum_k \binom lk z^k X^{l-k}$。把 $k$ 单位的次数给 $z$，既有 $k$ 倍的整除收益，也会多出二项式系数。假设有限处比大小估计每单位多出 $R$，则在这个单项模型中，想让次数 $k>0$ 仍有贡献就需要
+\[
+ kR\le\ln\binom lk\le k\ln(\mathrm e l/k),\qquad \frac{k}{l}\le\exp(1-R).
+\]
+第二步用 $k!\ge(k/\mathrm e)^k$。例如 $R=10$ 时，次数比例已不超过 $0.000124$。$R$ 继续长大，可用于读出 $z$ 的次数所占比例就指数衰减。
+\head{多位置、多变量要补什么}
+张量不会只含一个次数。原稿在大幂中按次数分组，把谱值和次数的线性奖励相加并优化。奖励参数变动时，最优值的方向导数记录最优组用了多少次幂。这些权重非负，因而可对各位置的素数区间估计作加权平均。最关键的要求是每个素数都比较同一组系数，不能在不同素数处分别挑有利的项。
+
+经多个尺度传递后，原稿在特征零中用插值由幂恢复完整的输出标签，最后才约化到剩余域。若先模 $q$，$0$ 与 $q$ 的所有正整数次幂都相等，插值永远找不回这两个标签的区别。
+\block{哪里需要几何}{复原输出后还须扣除辅助余数的全部复制费。几何构造使这些余数几乎用足自己的额度，同时保住附加输出的独立变化。这才把上面的次数限制转成上一页的矛盾。}
+\src{定位\quad \rs{15} 第 2 节中从素数和得上界的部分。单项计数演示核心数量级，真实的多变量结论依赖原稿的平移矩阵估计。}
+
+\pg{hodge}{06.6\quad 周期与过滤}{一个系数估计怎样比较两面旗}
+给向量空间一串递减子空间 $\cdots\supset F^j\supset F^{j+1}\supset\cdots$，称为过滤。把某些跳步去掉重复，便得到旗。设适配基向量 $e_p,e_q$ 的最高所属层为 $p>q$。剪切 $g(e_p)=e_p+e_q$，$g(e_q)=e_q$，恰好改变 $q<j\le p$ 的每一层。
+\head{逐层计数就能看见位移}
+两条不同的直线 $U,V$ 有 $\dim U+\dim V-2\dim(U\cap V)=2$。每个被改变的层贡献二，故总计 $2(p-q)$。这正是原稿单旗模型中正部的平方位移，完整编码还需其他项。它随穿越层数线性增长。若 $q\ge p$，剪切保持整面旗，位移为零。
+\head{从单个空间转向一族空间}
+代数曲线上的积分常随参数多值变化。绕奇点走一圈，积分路径会改变，线性数据随之发生单值变换。Hodge 过滤刻画允许哪些类型的微分形式。不同复嵌入给出不同的复向量空间，能在算术上直接识别的常只有整格的有限商。
+
+原稿先在格坐标的有限二进数位区间中编码过滤，再以若干张量的归一化对数体积之差衡量移动。把一个圆盘的极部延拓为亚纯截面，到另一个圆盘读 Taylor 系数，这一传输由矩阵表示。式 (9) 控制所有嵌入中传输造成的总体积增长，水平性和解析估计再控制几何代价。
+\block{引用定理\quad H.1 的功能}{在穿孔直线上的权零极化整 Hodge 变分、与惯性作用相容的有限模测试、规定的高度和尺度关系下，在每个尺度从两组嵌入中各选一个。同一对选择可同时用于整张有界测试表。对每个测试，两侧编码态的归一化平方位移有相同的超极限。}
+由此，一侧能通过自由数位计数证明的位移下界，在另一侧也必须成立。其力量在于多个测试共享同一对嵌入。该定理允许在每个尺度重新选择，并不声称任意两面 Hodge 旗逐层一致。
+\src{定位\quad \rs{13} 的 A.1、G10a、H.1，\rs{16} 第 5 至 7 节。超极限在这里是沿固定非主超滤取的极限，用于同步许多有界量。}
+
+\pg{volume}{06.6 补充\quad 把一条腿送到远处}{从谱值中提取行列式和体积}
+上一页提到对数体积。这一步有个精确的二阶张量模型。把满行秩复矩阵 $T$ 的列指标留在原点，把行指标放到横轴上距离 $R$ 处。设有 $d$ 行，奇异值为 $\sigma_1,\ldots,\sigma_d>0$。固定无穷处的局部泛函 $P$。酉矩阵及其逆的算子范数均为一，故酉变换保持 $P$。对奇异值分解使用局部直和律，令 $C_R=R+\lambda/2$，则
+\[
+ P(T;R)=C_R\ln\sum_{i=1}^d\exp\left(\frac{\lambda\ln\sigma_i}{C_R}\right).
+\]
+远端一条普通 $d$ 维线已经要付 $C_R\ln d$。把这部分减去，还能留下什么？取 $x_i=\lambda\ln\sigma_i$，先对指数、再对对数作一阶展开，得
+\[
+ \begin{aligned}
+ P(T;R)-C_R\ln d
+ &=C_R\ln\left(1+\frac1{dC_R}\sum_i x_i+O(C_R^{-2})\right)\\
+ &=\frac{\lambda}{d}\sum_{i=1}^d\ln\sigma_i+O(C_R^{-1}).
+ \end{aligned}
+\]
+若 $T$ 是方阵，极限就是 $\lambda\ln|\det T|/d$。若为长方阵，它是行向量张成的平行多面体体积的对数乘以 $\lambda/d$。若秩 $r<d$，首项变成 $C_R\ln r$，减去 $C_R\ln d$ 后趋于负无穷。
+\head{其他指标散布在许多点时}
+令行指标继续向右移。由搬运引理，扣除直线成本后的表达式单调不增。将其余有限个指标搬回原点只产生有界误差，因此满行秩时极限有限。由此得到了一种保留其余放置几何的对数体积。原稿比较不同子空间的这类体积，进一步构造用于测量过滤的状态。
+\block{为什么半个对数重要}{对 $d$ 维矩阵，$\|T\|_F\le\sqrt d\,\|T\|_{\rm op}$。若 $d$ 指数增长，取对数后的差额仍是一阶的。无穷处谱值中恰好出现 $\lambda\ln\sqrt d$。原稿 A10 的比较不等式在跨地方的平均中收回这一项，才能把剩下的几何位移拿来比较。}
+\src{定位\quad \rs{13} 第 B1 节的 normalized log volume 与 A10 节的比较不等式。展开时先固定矩阵，再令 $R\to\infty$。}
+
+\pg{sch}{06.7\quad Schanuel 猜想}{为什么多项式不能都消失太久}
+Schanuel 命题断言，复数列 $z=(z_1,\ldots,z_m)$ 满足
+\[
+ \td_{\Q}\Q(z_1,\ldots,z_m,e^{z_1},\ldots,e^{z_m})\ge\dim_\Q\langle z_1,\ldots,z_m\rangle .
+\]
+超越次数衡量能选出多少个没有任何非零有理多项式关系的数。取 $1,i\pi$，右端为二，左端只涉及 $1,i\pi,e,-1$。添加代数数 $i$ 不改变超越次数，故推出 $e,\pi$ 代数独立。
+\head{把指数的自变量看成积分}
+取 $u(s)=\exp(sz)$，$0\le s\le1$，则 $du/u=z\,ds$，所以沿这条具体路径有 $z=\int_1^{e^z}du/u$。换一条路径可能差 $2\pi i$ 的整数倍，这就是要同时考虑闭路周期的原因。原稿将路径上的缩放和平移变换组织成代数群。
+
+端点均为代数数时，用 $2$ 进 Galois 轨道张成对偶空间及固定直线检验来排除多项式关系。若有超越端点，让端点在代数簇上变动。第 \pageref{pg:hodge} 页的比较经周期与单值群定理，给出平均截断消失阶的算术上界 $Cd$，其中 $d$ 是多项式次数，$C$ 与截断高度无关。
+\head{维数冲突可以当场算出}
+在原稿处理的局部坐标中，$h$ 维群上的次数至多 $d$ 的多项式空间维数为 $N=\binom{d+h}h$。若群在单位元附近的局部部分没有被参数像包含，交集至多 $h-1$ 维。引用局部维数估计，限制到交集的低于 $j$ 阶 Taylor 数据秩至多 $C'j^{h-1}$。因而至少 $N-C'j^{h-1}$ 维的多项式能消失到 $j$ 阶。把各阶维数相加再除以 $N$，截断平均至少为
+\[
+ \frac1N\sum_{j=1}^{\lfloor Ld\rfloor}(N-C'j^{h-1})\ge Ld-O_L(1).
+\]
+先取固定 $L>C$，再让 $d$ 足够大，便与 $Cd$ 冲突。于是必须包含群的局部部分。原稿最后由此得到非零整数平移，利用留数及极小反例的约束完成反证。
+\src{定位\quad \rs{16} 命题 7.1 与推论 7.2，\rs{17} 的变动端点部分。精确的分支选择、轨道格指数界和最后的平移论证见原稿。}
+
+
+\unit{结语\quad 回到渐近谱}
+\pg{map}{总结\quad 六条不同的推理}{怎样辨认一个新问题适合哪件工具}
+\begin{center}\begin{tikzpicture}[node distance=5mm and 5mm,every node/.style={align=center,font=\small},box/.style={draw=teal!60,fill=mist,inner sep=6pt,text width=3.92cm,minimum height=1.27cm},dark/.style={box,fill=ink,text=white,draw=ink}]
+\node[dark](a){直和、分组积、预序\\Strassen 对偶};\node[box,right=of a](b){熵、退化、插值\\限制全体谱点};\node[box,right=of b](c){矩阵乘法上界\\卷积的离散凹性};
+\node[box,below=of a](d){指标放置与联合凸性\\非正曲率与压缩};\node[dark,right=of d](e){欧氏谱存在与均宽\\普通和估计};\node[box,right=of e](f){向日葵、算术电路\\不同分解的统一下界};
+\node[box,below=of d](g){模比较与双误差\\高度、取迹、放大};\node[dark,right=of g](h){全局与局部谱值\\乘积公式的推广};\node[box,right=of h](i){位置标签或自由数位\\$abc$、Dedekind ERH};
+\node[box,below=of h](j){对数体积与过滤\\周期与单值群};\node[box,right=of j](k){平均消失阶\\复 Schanuel};
+\foreach \x/\y in {a/b,b/c,a/d,d/e,e/f,d/g,g/h,h/i,h/j,j/k}\draw[tip](\x)--(\y);
+\end{tikzpicture}\end{center}
+图表示主要依赖，并非所有中间定理的列表。矩阵乘法下界另用谱几何、球面张量与网络压缩。算术几何也有多条支线，例如 Leopoldt 路线直接用双误差估计，$p$ 进 Schanuel 另造适合其收敛域的比较。
+\head{面对一道陌生题，先写出四句话}
+\textbf{谁在共享哪个指标？} 先写明哪些位置知道同一个值，哪些值可以独立选择。只有后者可以直接把对数值相加。
+
+\textbf{每一步到底做了什么？} 局部映射、切换分支、乘独立副本、增加误差各有不同规则。特别留意能否在选择谱点之后才选择分解。
+
+\textbf{两边有无同一个数可以比较？} 上界来自一种廉价生成方式，下界来自能解码出的标签、秩或体积。上下界若使用不同谱点，通常无法推出矛盾。
+
+\textbf{差额是否够大？} 普通和罚项取决于总宽度，误差受高度和分母影响，最后要写清极限次序。$\ln m$ 的收益完全可能被另一次 $\ln m$ 的损失吃光。
+\src{继续阅读\quad \rs{18} 列出各路线的正式覆盖范围。比较图是一份教学索引，各应用引用的输入版本以原稿为准。}
+
+\pg{new}{延伸\quad 谱作为一个空间}{从两个端点到整条区间}
+第一讲证明了 $\widehat T$ 连续，且谱为紧集。一个自然问题是，谱点给定张量的读数在最小和最大之间是否会跳过一段。只用紧性无法断定，例如两个孤立点也组成紧集。
+\block{引用定理}{Vrana 和 Zuiddam 证明，对固定阶数至少三的复张量，谱是道路连通的。Zhou 的后续工作对任意域发展了几何路径。于是固定非零张量满足
+\[
+ \{\vv(T):\vv\in\Spec\}=[\QQ(T),\RR(T)].
+\]}
+\textbf{推论的证明。} 取实现最小与最大的两个谱点，选一条连接它们的连续路径 $\vv_t$。连续函数 $t\mapsto\vv_t(T)$ 由介值定理经过中间每个值。另一方向来自第一讲。对 $W$，这就是闭区间 $[3/2^{2/3},2]$。
+\head{只从一个张量搭建的一切表达式}
+若 $p(X)=\sum_j a_jX^j$ 的系数为非负整数，就能把 $p(T)$ 理解成一批不同次幂的直和。乘法性与加法性给 $\vv(p(T))=p(\vv(T))$。故
+\[
+ p(T)\asr q(T)\quad\Longleftrightarrow\quad
+ p(x)\le q(x)\ \text{ 对所有 }x\in[\QQ(T),\RR(T)].
+\]
+\textbf{例。} 取 $p(x)=39x,\ q(x)=10x^2+38$。差为 $10(x-1.9)(x-2)$。对 $T=W$，两个端点都满足 $p\le q$，但 $x=1.95$ 时 $q-p=-0.025$。于是
+\[
+ 39W\ \not\asr\ 10W^2\oplus38.
+\]
+若只看秩和次秩，便会漏掉这条障碍。
+\look{多变量的新难题}{给两个张量时，需要知道同一谱点的成对取值。即使两个坐标的取值范围都是区间，它们的联合取值也未必充满矩形。第四讲抛物线下方的区域，正是保留联合约束的例子。}
+\src{定位\quad \rs{10} 与 \rs{19}。两项工作分别发展了几何移动与表象分解插值的路径。}
+
+\pg{index}{查阅页\quad 记号与工具索引}{从题目里的一句话找到可用的不等式}
+{\small\renewcommand{\arraystretch}{1.50}\begin{tabularx}{\linewidth}{@{}p{.27\linewidth}Xp{.20\linewidth}@{}}\toprule
+题目给出的信息&要做的比较&回看位置\\\midrule
+可以分别改写下标&判断 $A\rest B$。左边是结果，右边是来源。&\refp{semiring}{局部映射}\\
+有固定辅助量可归还&用 $AC\rest BC$ 推出 $A\asr B$。&\refp{limit}{催化消去}\\
+每个谱点都通过&先核对半环与预序，再用完备性给转化。&\refp{duality}{谱对偶}\\
+支撑上有频率约束&先选同一个联合分布，再对边缘熵加权。&\refp{entropy}{类型计数}\\
+只知道一个极限构造&提取常数项，逐阶计数保住次指数开销。&\refp{degen}{代数退化}\\
+许多项用不同分解&固定站点和谱系统，给最大代价再加分支费。&\refp{sum}{式 (1)}\\
+同一标签传给新点&比较两次凸包均宽，或在一般谱上作复制。&\refp{copy}{复制引理}\\
+分解有一条腿共用&先按类型分组，再让缺席的一方读到编号。&\refp{partial}{式 (A)}\\
+每项都有低秩切割&移动两侧辅助点，以一阶收益压过二阶代价。&\refp{vp}{网格切割}\\
+有两种互补误差&分别计算 $\alpha$ 和 $\beta$，检查分母的位数。&\refp{twoerr}{式 (8)}\\
+数据分散在各个赋值&写 $G_v=H+\lambda\ln F_v-P_v$，用高度控制总和。&\refp{adelic}{式 (9)}\\
+每个地方有多种选择&按差项个数分成两组，分别控制范数与谱值。&\refp{localchoice2}{式 (B)}\\
+低秩只在模素数成立&先固定有限清单，再证剩余域比较适用。&\refp{position}{位置标记}\\
+要区分相邻的过滤&把一腿送远，扣除主项后取对数体积。&\refp{volume}{体积极限}\\\bottomrule\end{tabularx}}
+\head{符号的单位}
+$R,Q$ 是单份合成与提取的标签数，$\RR,\QQ$ 是其渐近底数。$\vv$ 对积相乘，$H$ 对积相加。$\mathsf H$ 是概率分布的熵，$\wt$ 是长度单位的归一化均宽。$H$ 在几何部分用二进对数，在全局算术部分用自然对数。$F_v$ 表示系数范数，$P_v$ 表示局部谱值，$n_v$ 表示地方权重。
+\src{查阅建议\quad 先核对不等式的方向，再看是否允许更换测量。若目的在于复现整个证明，应同时打开对应原文。}
+
+\unit{习题课\quad 自测与解答}
+\pg{problems}{习题 A\quad 先算出数值}{从秩到几何的六道题}
+\head{1\quad 一份共享标签能做什么}
+令 $A=\Delta_{12}(2)$，$B=\Delta_{23}(2)$，第三方或第一方缺席时补一维。分别计算 $Q(A),Q(B),Q(A\KR B)$。能否从 $A\KR B$ 提取 $\Delta_{13}(2)$？用具体的局部矩阵说明两种操作的区别。
+\head{2\quad 直和倍数不能随便除}
+保持题 1 的记号。算出 $A\oplus B$ 的三种单腿展平秩。证明 $\Delta(2)\rest A\oplus B$，然后判断从这些信息能否断言 $Q(A\oplus B)=3$。挑战题是确定其真实次秩。
+\head{3\quad 一段退化需要多少次插值}
+设在复数域上有 $B(t)=T+tT_1+\cdots+t^dT_d$，且任意 $t\ne0$ 都有 $R(B(t))\le r$。证明 $R(T^n)\le(dn+1)r^n$。若只有 $n$ 个插值点可用，是否还可原样照搬证明？
+\head{4\quad 正方形上的两种共享}
+边长 $a$ 的正方形上放四个站点。比较三个独立方案的几何谱值。第一种为四方共享一个 $16$ 值标签。第二种是每条边各自独立共享一个 $4$ 值标签。第三种为两条对角线各自独立共享一个 $4$ 值标签。若数值相同，是否就能断言两种资源渐近等价？
+\head{5\quad 二次小量}
+端点为 $(-1,0),(1,0)$。把第三点从 $(0,0)$ 移到 $(0,h)$，求每比特复制费。证明它除以 $h^2$ 趋于 $1/2$。若第三点从端点 $(1,0)$ 垂直上移，首项又是什么？
+\head{6\quad 矩形指数的拐点}
+用第四讲的截面图，最大化 $ks+2t$，给出最优 $(s,t)$。分别计算 $k=1/4,1,2$ 时的指数。说明为什么 $k=1/2$ 恰好是分段点。
+\src{解答在第 \pageref{pg:answers} 页。题 4 和题 6 需要特别留意“所有谱点”和“一个谱点”的区别。}
+
+\pg{problemsb}{习题 B\quad 识别容易漏掉的条件}{从误差到数论的六道题}
+\head{7\quad 一次代入式 (8)}
+单位正三角形上要共享 $n$ 比特，允许相对 Frobenius 误差 $2^{-\sqrt n}$，整除深度 $q=n$，二进分母位数 $b=\lceil n^{2/3}\rceil$，有 $2^{\lfloor\sqrt n\rfloor}$ 个加数。证明最贵一项的线成本至少是 $3n/2-O(n^{2/3})$。若改成 $b=q=n$，还可由同一式子推出 $3n/2-o(n)$ 吗？
+\head{8\quad 对角矩阵看见的素数幂}
+令 $D=\diag(1,2^3,2^5)$，相距一的两点，$\lambda=1$。求 $H(D)$、$P_2(D)$、$G_2(D)$。写出 $P_\infty(D)$。把 $D$ 乘上 $2$，哪些量改变？
+\head{9\quad 用一个模型回顾截断计数}
+取 $x=3/128$，此时 $1-x=125/128$。求 $h(x)$、$\{0,1,\infty\}$ 处的截断计数及不截断计数。算出 $h(x)/\ln\rad(3\cdot125\cdot128)$，并解释它大于一为何不构成反例。
+\head{10\quad 在行列式里多挤出一层整除性}
+取 $0\le y_0<\cdots<y_M$ 为整数。证明 $\prod_{i<j}(y_j-y_i)$ 被 $\prod_{j=0}^M j!$ 整除。提示，用 $\binom Xj$ 作列多项式。将结论按素数分解，比较第六讲最初只使用 $X^p-X$ 的版本。
+\head{11\quad 平均消失阶}
+假设一个 $N$ 维多项式空间的 $j$ 阶截断映射秩不超过 $3j$，且 $N=\binom{d+2}2$。求截断到 $Ld$ 阶时平均消失阶的下界。若另有上界 $5d$，取哪个固定 $L$ 可得矛盾？
+\head{12\quad 判断一份“证明”}
+有人说，两个张量在每种切割下矩阵秩都相同，故全部量子泛函相同，进而全部谱点值相同。请分别指出两个推理的问题。再用 $W,\Delta(2)$ 以及 $M_2,\Delta(4)$ 分别构造反例，在需要时明确底域和引用的定理。
+\src{解答在第 \pageref{pg:answersb} 页。建议先写出比较对象、度量单位与可调用的不等式。}
+
+\pg{answers}{习题 A\quad 解答}{先看哪里保留了标签}
+\head{1\quad 两种中间点映射}
+单独一条线有一方展平秩为一，故 $Q(A)=Q(B)=1$。中间点对 $e_i\otimes e_j$ 应用 $\delta_{ij}e_i$ 便保留三方公共标签。第一方展平秩为二给反向界，所以 $Q(A\KR B)=2$。改用 $e_i\otimes e_j\mapsto\delta_{ij}$，中间点只输出标量，便是两端的新线。这也说明次秩可能严格超乘。
+\head{2\quad 三阶比矩阵多了一层约束}
+展平秩按块相加，依次为 $3,4,3$。每块取一个非零系数，得到 $\Delta(2)$。若能提取 $\Delta(3)$，第一、三方的映射必须都是可逆的。沿中间腿得到的矩阵空间在适当基下为 $2\times1$ 与 $1\times2$ 两个不交块之和，每个矩阵的秩至多二。中间点的映射只能把它缩成子空间，另两侧可逆映射不改变最大矩阵秩。$\Delta(3)$ 的切片空间却包含 $I_3$。所以 $Q=2$。
+\head{3\quad 插值}
+$B(t)^n$ 各坐标为次数至多 $dn$ 的多项式，常数项是 $T^n$。取 $dn+1$ 个非零互异点，用同一组插值系数取线性组合，再由秩的次可加性完成。$d\ge1$ 时仅有 $n$ 个点通常不够，因存在在给定各点消失而常数项非零的次数 $n$ 多项式。
+\head{4\quad 看清独立性}
+分别为 $2a\cdot4=8a$、$4a\cdot2=8a$ 和 $2\sqrt2a\cdot2=4\sqrt2a$。前两项的一个读数相等。取按对角顶点对分组的展平，第一种秩 $16$，第二种四边全跨割，秩 $4^4=256$，所以它们甚至不渐近等价。
+\head{5\quad 在端点出现一阶项}
+中点费为 $\sqrt{1+h^2}-1=h^2/(\sqrt{1+h^2}+1)$，所求极限即 $1/2$。在端点时为 $(|h|+\sqrt{4+h^2}-2)/2=|h|/2+O(h^2)$。方向相同而基点不同，节省级别就不同。
+\head{6\quad 抛物线顶上的优化}
+取 $s=4t(1-t)$。驻点 $t_*=1/2+1/(4k)$ 仅在 $k\ge1/2$ 时落在区间。否则取 $t=1,s=0$。三个指数依次为 $2,9/4,25/8$。
+\src{回看\quad \refp{money}{第一讲的秩与次秩}，\refp{width}{复制公式}，\refp{lens}{三阶谱投影}。}
+
+\pg{answersb}{习题 B\quad 解答}{务必比较同一个对象}
+\head{7\quad 两次损失}
+$\alpha=O(2^{-\sqrt n})$，$\beta=O(n^{-1/3})$，$\log D_Y=3n$，故式 (8) 右侧为 $O(n^{2/3})$。除以趋于一的系数，再扣除合并分支的 $O(\sqrt n)$ 费用即得结论。若 $b=q$，则 $\beta=1/2$，允许损失已达线性量级，无法这样推得原结论。
+\head{8\quad 常数缩放}
+$H(D)=\ln3$，$P_2(D)=\ln(1+2^{-3}+2^{-5})=\ln(37/32)$，故 $G_2(D)=\ln(96/37)$。无穷处 $P_\infty=\frac32\ln(1+2^2+2^{10/3})$。乘二使 $P_2$ 减 $\ln2$，使 $P_\infty$ 加 $\ln2$。$\ln F_v$ 同方向改变，$G_v$ 和 $H$ 均不变。
+\head{9\quad 同一素数的重复出现}
+$h=\ln128$，截断计数是 $\ln2+\ln3+\ln5=\ln30$，不截断计数为 $\ln(128\cdot3\cdot125)=\ln48000$。比值约 $1.427$。$abc$ 有依赖于 $\eps$ 的常数，单个例子可被吸收。
+\head{10\quad 逐素数改基}
+矩阵 $(\binom{y_i}j)$ 的所有元素都是整数，行列式等于原行列式除以 $\prod_j j!$，因为换基为三角形且对角元是 $1/j!$。其中 $v_p(j!)=\sum_{k\ge1}\lfloor j/p^k\rfloor$，比课上多出了所有高次幂项。
+\head{11\quad 极限顺序}
+令 $J=\lfloor Ld\rfloor$。核维数至少为 $N-3j$，故平均下界为 $J-3J(J+1)/(2N)=Ld-O_L(1)$。例如固定 $L=6$ 就能取足够大的 $d$ 得到矛盾。
+\head{12\quad 两个缺失的蕴含}
+在复数域上，$W$ 和 $\Delta(2)$ 的切割秩全为二，而等权单腿量子泛函分别为 $2^{h_2(1/3)}$ 和 $2$。再看三方的 $M_2,\Delta(4)$，所有单腿权重量子泛函都为四，最大谱值却分别为 $2^{9/4}$ 与 $4$，这里用到矩阵乘法下界。三方的非平凡二分割已由单腿列尽。
+\src{回看\quad \refp{twoerr}{双误差估计}，\refp{diagp}{对角矩阵}，\refp{erh}{Vandermonde 行列式}，\refp{sch}{平均消失阶}。}
+
+\unit{文献与验证\quad 经典理论}
+\newcommand{\bibl}[2]{\par\medskip\hypertarget{ref#1}{}\textcolor{rust}{\bfseries[#1]}\enspace #2\par}
+\newcommand{\oa}[2]{\href{https://github.com/openai/math/blob/main/preprints/#1/paper.pdf}{\emph{#2}}}
+\newcommand{\arx}[2]{\href{https://arxiv.org/abs/#1}{\emph{#2}}\enspace{\small\textcolor{grayblue}{arXiv #1}}}
+\newcommand{\leanref}[1]{\href{https://github.com/openai/math/blob/main/lean/docs/#1.md}{\textsf{#1}}}
+\pg{refs}{原始文献 I\quad 青色标题可点击}{经典谱理论与独立后续工作}
+\bibl{1}{Volker Strassen. \emph{The asymptotic spectrum of tensors}. J. Reine Angew. Math. \textbf{384} (1988), 102--152.}
+原理见于 1986 年 FOCS 报告。退化和支撑泛函还可参看 Strassen 在同刊第 413 卷（1991 年，第 127 至 180 页）的后续论文。
+\bibl{2}{Avi Wigderson, Jeroen Zuiddam. \href{https://www.math.ias.edu/\string~avi/PUBLICATIONS/Wigderson_Zuiddam_Final_2025.pdf}{\emph{Asymptotic spectra: theory, applications and extensions}}.}
+第一讲主要沿用此文的现代证明。先读第 2、3 节的基本例子与对偶，再读第 4 节的应用和扩张。形成于 2026 年秋季这批进展之前，文中列出的开放问题须对照后续论文。
+\bibl{3}{Matthias Christandl, Péter Vrana, Jeroen Zuiddam. \arx{1709.07851}{Universal points in the asymptotic spectrum of tensors}. J. Amer. Math. Soc. \textbf{36} (2023), 31--79.}
+\bibl{4}{Matthias Christandl, Fulvio Gesmundo, Jeroen Zuiddam. \arx{2212.01668}{A gap in the subrank of tensors}.}
+\bibl{5}{Keiya Sakabe, Mahmut Levent Doğan, Michael Walter. \arx{2601.21553}{Strassen's support functionals coincide with the quantum functionals}.}
+\bibl{6}{Jeroen Zuiddam. \arx{1807.00169}{The asymptotic spectrum of graphs and the Shannon capacity}.}
+\bibl{10}{Huanyi Zhou. \arx{2611.38525}{Asymptotic spectral geometry and the complexity of tensors}. 第三版。}
+第 3 节建立几何工具，第 4 节的矩形乘法与三阶投影可配合讲义第 \pageref{pg:lens} 页阅读。应区分原始欧氏谱定理和这里的后续发展。
+\bibl{19}{Péter Vrana, Jeroen Zuiddam. \arx{2611.34664}{The asymptotic spectrum of tensors is connected}.}
+\src{页脚编号可跳回本索引。\quad \refp{refopenai}{复杂性与算术应用文献}\qquad\refp{scope}{形式化与外部检查}}
+
+\unit{文献与验证\quad 研究稿}
+\pg{refopenai}{原始文献 II\quad 研究稿及相关论文}{从几何到复杂性、算术与周期}
+本页未另署作者的论文均署名 OpenAI。可按\href{https://github.com/openai/math/blob/main/history.md}{版本日志}和\href{https://github.com/openai/math/blob/main/CONTENTS.md}{论文索引}核对。2026 年 11 月 24 日公告列出第 379 组七篇论文，12 月 12 日公告列出第 382 至 384 组三组共十二篇。部分正文署 12 月 9 日，目录名标 12 月 11 日，本讲义以公告时间区分批次。
+\bibl{7}{\oa{Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Euclidean geometry in the asymptotic spectrum of tensors}.}
+建议先读定理 1.1，再读复制不等式和均宽定理，最后按几何、精确压缩、近似置换、对角化的次序回到存在性证明。
+\bibl{8}{\oa{Matrix-Multiplication-Nine-Fourths-October-2-2026}{An upper bound of 9/4 for the matrix multiplication exponent}. 另见 Alimzhan Amanov, Maxim van den Berg, Jeroen Zuiddam, \arx{2610.30054}{Multiplying matrices via polynomials: exposition and barriers}.}
+\bibl{9}{\oa{The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{The matrix multiplication exponent is nine fourths}.}
+\bibl{11}{\oa{An-exponential-bound-for-sunflowers-November-24-2026}{An exponential bound for sunflowers} 与 \oa{Paths-trees-and-grids-separate-Valiants-hierarchy-November-24-2026}{Paths, trees and grids separate Valiant's hierarchy}.}
+\bibl{12}{\oa{Arithmetic-tensor-geometry-December-11-2026}{Arithmetic tensor geometry}. 重点是定理 1.1、5.8、8.1、16.4 及附录。}
+\bibl{13}{\oa{Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026}{Adelic comparison for tensors and Hodge filtrations}. 先读 A.1 和对角例子，再读 B1 的对数体积，最后读 H.1 的量词。}
+\bibl{14}{\oa{The-abc-conjecture-December-11-2026}{The abc conjecture} 与 \oa{Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026}{Vojta's conjecture and strong Bombieri--Lang}.}
+\bibl{15}{\oa{The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026}{The extended Riemann hypothesis for Dedekind zeta functions}. 先读概览中两边对 $e(T)$ 的估计，再分别读素数计数、算术上界、几何构造。}
+\bibl{16}{\oa{Monodromy-and-algebraic-relations-among-periods-December-11-2026}{Monodromy and algebraic relations among periods}.}
+\bibl{17}{\oa{Schanuels-conjecture-December-11-2026}{Schanuel's conjecture}。可对照\oa{The-p-adic-Schanuel-conjecture-December-11-2026}{The $p$-adic Schanuel conjecture} 和\oa{The-conjectures-of-Leopoldt-and-Gross-Kuzmin-December-11-2026}{The conjectures of Leopoldt and Gross--Kuz'min} 的不同输入。}
+\src{相关应用\quad \oa{The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026}{Finite Fourier transforms}\quad /\quad \oa{Algebraic-independence-of-odd-zeta-values-December-11-2026}{Odd zeta values}\quad /\quad \oa{Effective-Zilber-Pink-for-mixed-Shimura-varieties-December-11-2026}{Effective Zilber--Pink}}
+
+\unit{文献与验证\quad 覆盖范围}
+\pg{scope}{原始文献 III\quad 截至 2026 年 12 月 15 日}{如何判断一项结果已经核查到哪一步}
+\hypertarget{ref18}{}\key{[18]\quad 正式范围与复核日志}\par
+\href{https://github.com/openai/math}{OpenAI 的仓库说明}将这些内部模型生成的手稿定位为验证阶段不一的研究材料。论文中的推理、Lean 实际检查的命题、论文与形式命题是否等价，都需要分别查证。点击下表编号可打开各组正式说明及对应的 Comparator 命题。
+
+{\small\renewcommand{\arraystretch}{1.48}\begin{tabularx}{\linewidth}{@{}r>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+组别&清单列举的内容&阅读时需保留的限定\\\midrule
+\leanref{379}&有限维欧氏谱、方阵与矩形指数、算术复杂性类分离、向日葵指数界等。&无限维 Hilbert 扩张及网格显式 $1/12$ 指数未被覆盖。整数乘法的相应下界有弱 ETH 假设。\\
+\leanref{382}&复与 $p$ 进 Schanuel、$e$ 与 $\pi$ 的代数独立性、奇数点 $\zeta$ 值等。&Comparator 没有单独陈述通用张量界、Hodge 比较、周期关系的单值群定理或 Mumford--Tate 猜想。\\
+\leanref{383}&整数及有效 $abc$、截断 Vojta、强 Bombieri--Lang 和有效 Zilber--Pink 的相应版本。&相对次数、例外集与可计算性均有具体限定。请查阅各自的正式定义。\\
+\leanref{384}&Dedekind ERH、经典 RH、原始 Dirichlet 特征的 GRH 等。&Hecke 和 Artin 的结论各有范围。不能扩成一切 $L$ 函数的广义假设。\\\bottomrule\end{tabularx}}
+\head{还有哪些外部检查}
+MIT 的 Andrew Sutherland 对提交 \texttt{0a7d702ba75d} 的公开复核记录见下方各项的链接，正文按所查版本记录。
+\begin{itemize}
+\item \href{https://math.mit.edu/\string~drew/abc/}{整数 $abc$} 的经典、有效及高维三个检查项均通过。单列的四项例外集命题因辅助证明项不同，两个 Comparator 检查未通过，其他内核检查通过。
+\item \href{https://math.mit.edu/\string~drew/erh/}{ERH} 的两组检查全部通过。经典 RH 使用 Mathlib 的现成定义。
+\item \href{https://math.mit.edu/\string~drew/schanuel/}{复 Schanuel} 的九个列名检查项均通过。该页所示的全依赖 Lean 内核整体重放仍标为进行中，另一实现的整体重放已通过。
+\end{itemize}
+\look{本讲义的边界}{这里查阅了公开原稿和核验记录，没有重新运行这些 Lean 工程。可以逐行复算文中给出的短证明。对长篇原始证明，本讲义提供分解、所需引理和代表性推导，不能代替逐条审稿。}
+\src{返回\quad \refp{guide}{课程导读}\qquad\refp{map}{六讲关系图}\qquad\refp{problems}{习题课}\qquad\refp{refs}{文献首页}}
+\end{document}
